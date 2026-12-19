@@ -25,6 +25,16 @@ Related documents:
 - Quick experiments are allowed without a spec, but **only when I ask for one**, and they don't get merged without a spec.
 - A feature is done only when it passes **`docs/DEFINITION_OF_DONE.md`**.
 
+### Git branches (simple "branch per milestone" flow)
+
+- **`main` always holds a working, playable game.** Game code reaches `main` only after it passes the Definition of Done.
+- **Each milestone or feature gets its own branch**, named like `m0-setup` or `m1-building`. Commit each small Build step there; a branch may be messy or half-finished.
+- **When the work passes the Definition of Done**, merge it into `main` through a **pull request** on GitHub, with the ticked checklist in the pull request description. The spec's status becomes "Done" at the same moment.
+- **Docs-only changes** (specs, CLAUDE.md, notes) may be committed straight to `main`.
+- **Tag shared builds**, e.g. `v0.1-itch`, so we can always find exactly what testers played.
+- No Git Flow (`develop` / `release` / `hotfix` branches): too much overhead for a solo project.
+- Remote: `origin` → `github.com/paarthpatel10/grand_plaza`.
+
 ---
 
 ## Vision (agreed on 2026-12-19)
