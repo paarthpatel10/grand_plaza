@@ -1,0 +1,6 @@
+{
+	"starting_money": 5000,
+	"floors": 2,
+	"slots_per_floor": 4,
+	"currency_symbol": ""
+}
