@@ -8,6 +8,7 @@ extends Node
 
 const TEST_SCRIPTS := [
 	"res://tests/test_game_data.gd",
+	"res://tests/test_economy.gd",
 ]
 
 
