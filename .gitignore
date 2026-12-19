@@ -1,0 +1,30 @@
+# --- Godot 4 ---
+# Cache and imported data that Godot rebuilds by itself.
+# This folder also holds export_credentials.cfg (passwords and keys), so it must never be committed.
+.godot/
+# Binary translation files generated from CSV files
+*.translation
+# Android build template (can be reinstalled from the editor)
+/android/
+
+# --- Export / build output ---
+# Put web, Android and desktop builds in build/ or exports/. They are rebuilt any time, so we don't store them in Git.
+/build/
+/exports/
+*.apk
+*.aab
+*.pck
+*.zip
+
+# --- Secrets (never commit these) ---
+*.keystore
+*.jks
+.env
+.claude/settings.local.json
+
+# --- OS and editor junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*~
