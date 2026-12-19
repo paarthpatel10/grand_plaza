@@ -1,0 +1,42 @@
+[
+	{
+		"id": "chai_stall",
+		"name": "Chai Stall",
+		"category": "drinks",
+		"color": "#C9773B",
+		"build_cost": 1000,
+		"item_price": 20,
+		"capacity": 3,
+		"serve_time": 4
+	},
+	{
+		"id": "sweet_shop",
+		"name": "Sweet Shop",
+		"category": "sweets",
+		"color": "#E85D9A",
+		"build_cost": 1500,
+		"item_price": 40,
+		"capacity": 3,
+		"serve_time": 5
+	},
+	{
+		"id": "kurta_shop",
+		"name": "Kurta Shop",
+		"category": "clothes",
+		"color": "#3E8ED0",
+		"build_cost": 2500,
+		"item_price": 150,
+		"capacity": 2,
+		"serve_time": 8
+	},
+	{
+		"id": "phone_store",
+		"name": "Phone Store",
+		"category": "electronics",
+		"color": "#4B4F5C",
+		"build_cost": 4000,
+		"item_price": 400,
+		"capacity": 2,
+		"serve_time": 10
+	}
+]

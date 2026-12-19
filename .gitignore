@@ -9,7 +9,9 @@
 
 # --- Export / build output ---
 # Put web, Android and desktop builds in build/ or exports/. They are rebuilt any time, so we don't store them in Git.
-/build/
+/build/*
+# ...except this marker, which tells Godot to ignore the build folder (so old builds never get packed into new ones).
+!/build/.gdignore
 /exports/
 *.apk
 *.aab
