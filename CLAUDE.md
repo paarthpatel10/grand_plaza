@@ -260,3 +260,12 @@ Update this section at the end of each work session.
   - Built M0 on branch `m0-setup`: project settings, folders, main scene with the "Grand Plaza" title, and the Web preset (single-threaded).
   - Verified in the editor, the browser and the phone view. The Definition of Done passed, and it was merged to `main` through a pull request.
   - Next step: **M1 (Building)**. The spec is Ready, so we start with the Plan step on branch `m1-building`.
+- **2026-12-19/20: M1 done ✅** (branch `m1-building`, pull request to `main`)
+  - Plan: `docs/plans/2026-12-19-M1-building.md`. Built in 6 small steps.
+  - **Data and logic:** data files (`data/shops.json`, `data/balance.json`); autoloads `GameData` and `Economy`; `MallModel` with one safe `try_build()` rule.
+  - **Screen:** mall and slot scenes, money bar with a floating cost, build menu, shop info panel. All tap rules live in `scripts/main.gd`.
+  - **Tests:** a home-made runner, `tests/run_tests.tscn`, with 40 tests. Run it **with a window** (F6 in the editor), because headless Godot doesn't deliver clicks. A test that crashes or logs an unexpected error fails.
+  - **Web export fixes:** the `data/*.json` files are included, and `build/` and `tests/` are left out. `build/.gdignore` stops old builds being packed into new ones.
+  - Added the Godot MCP server (`godot`, local scope) for running the game and reading errors. It can't take screenshots or run fast-closing scenes, so tests run from the command line.
+  - Small known issues are listed in the M1 spec's playtest notes. **For M5:** pausing must not block taps.
+  - Next step: **art-style session** (pick an original look from reference games), then Spec/Plan **M2 (Customers)**.
