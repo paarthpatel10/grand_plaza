@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | In progress |
 | **Milestone** | M1 |
 | **Related** | `CLAUDE.md` sections 7 and 10, `V1_SPEC.md` sections 3, 4 and 8 |
 
@@ -117,3 +117,4 @@ As a player, I tap an empty space in my mall, choose a shop I can afford, and se
 | 2026-12-19 | Spec created (Draft). |
 | 2026-12-19 | Decided: occupied-slot info panel, building while paused, menu moves between slots, duplicates allowed. Added matching acceptance criteria. |
 | 2026-12-19 | Decided: no confirmation step, plain-number money with the symbol set in data. Status → Ready. |
+| 2026-12-19 | Plan written (`docs/plans/2026-12-19-M1-building.md`) and approved. Build started on branch `m1-building`. Status → In progress. |
