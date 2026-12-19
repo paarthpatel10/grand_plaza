@@ -33,14 +33,15 @@ func _selected_slots() -> Array:
 
 
 ## A real simulated mouse click at a screen position: move there, press, release,
-## sent through Godot's normal input system and a frame apart, like a real mouse.
+## sent through Godot's normal input system.
 ## (Needs a real window: without one, Godot doesn't deliver clicks to buttons.)
+## All three are sent back-to-back with NO frame in between, so a movement of your
+## real mouse can't slip between press and release and spoil the click.
 func _click_at(pos: Vector2) -> void:
 	var move := InputEventMouseMotion.new()
 	move.position = pos
 	move.global_position = pos
 	Input.parse_input_event(move)
-	await main.get_tree().process_frame
 	for pressed in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT
@@ -48,7 +49,7 @@ func _click_at(pos: Vector2) -> void:
 		event.position = pos
 		event.global_position = pos
 		Input.parse_input_event(event)
-		await main.get_tree().process_frame
+	await main.get_tree().process_frame
 
 
 func _center_of(control: Control) -> Vector2:
