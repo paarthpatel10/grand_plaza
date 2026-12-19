@@ -251,4 +251,6 @@ Update this section at the end of each work session.
 - **2026-12-19 (later):** Set up the spec-driven workflow, still no game code.
   - Created the Git repository and `.gitignore`.
   - Added `docs/DEFINITION_OF_DONE.md` and `docs/specs/_TEMPLATE.md`.
-  - Wrote Draft specs for M0 and M1. Their open questions need answers before they can move to "Ready".
+  - Wrote specs for M0 and M1, answered all their open questions, and moved both to **Ready**.
+  - Pushed to GitHub (`paarthpatel10/grand_plaza`) and added the branch-per-milestone rules.
+  - Next step: install Godot, then Plan M0 on branch `m0-setup`.

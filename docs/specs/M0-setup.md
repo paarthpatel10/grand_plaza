@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Ready |
 | **Milestone** | M0 |
 | **Related** | `CLAUDE.md` sections 5 and 10, `V1_SPEC.md` section 11 |
 
@@ -19,7 +19,7 @@ As a player, I can open the game in my browser and see a title screen, so I know
 - **Window:** base size 1280×720, landscape.
 - **Stretch:** mode `canvas_items`, aspect `expand`, so the game scales to any screen and uses extra space on wide phones.
 - **Folders:** `scenes/`, `scripts/`, `data/`, `ui/`, `assets/art/`, `assets/audio/`, `assets/fonts/`. Empty folders get a `.gitkeep` file so Git keeps them.
-- **Main scene:** a full-screen background colour and a centred label showing the working title.
+- **Main scene:** a full-screen background colour and a centred label reading **"Grand Plaza"** (the working title).
 - **Web export preset:** named "Web", with **Thread Support off** (single-threaded) so it works on itch.io without special server settings. Builds go to `build/web/`, which Git ignores.
 
 ## Numbers
@@ -28,7 +28,8 @@ As a player, I can open the game in my browser and see a title screen, so I know
 | Name | Value |
 |---|---|
 | Base resolution | 1280×720 |
-| Background colour | A calm, light colour (exact value: see Open questions) |
+| Background colour | Any calm, light placeholder colour, chosen during the build (the real look comes with the art pass) |
+| Godot version | Latest stable 4.x at install time: **record the exact number here** |
 
 ## UI and feedback
 - One screen: background colour plus the title label, centred and readable on both phone and desktop.
@@ -60,9 +61,10 @@ As a player, I can open the game in my browser and see a title screen, so I know
 - Touch works automatically: Godot turns taps into mouse clicks by default.
 
 ## Open questions
-- **Title text on the label:** "Project Mall" (from the workflow instructions), or "Grand Plaza" (the working title agreed in the vision interview and now in `CLAUDE.md`)?
-- **Background colour:** pick now, or use any calm placeholder colour until the art pass?
-- **Godot version:** which exact 4.x version to standardise on. We'll record it here after installing.
+*None. Decided 2026-12-19:*
+- The label reads "Grand Plaza".
+- The background is any calm placeholder colour.
+- Godot is the latest stable 4.x at install time, with the exact version recorded under Numbers. We stay on it until there's a good reason to upgrade.
 
 ## Playtest notes
 -
@@ -71,3 +73,4 @@ As a player, I can open the game in my browser and see a title screen, so I know
 | Date | Change |
 |---|---|
 | 2026-12-19 | Spec created (Draft). M0 has not started; Godot is not installed yet. |
+| 2026-12-19 | Decided: the label reads "Grand Plaza", the background is a placeholder colour, Godot is the latest stable. Status → Ready. |

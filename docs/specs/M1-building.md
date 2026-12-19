@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Ready |
 | **Milestone** | M1 |
 | **Related** | `CLAUDE.md` sections 7 and 10, `V1_SPEC.md` sections 3, 4 and 8 |
 
@@ -17,12 +17,15 @@ As a player, I tap an empty space in my mall, choose a shop I can afford, and se
 - The **stairs** (right end) and the **entrance** (left end of the ground floor) are drawn but do nothing yet.
 - Every slot is either **empty** or holds **one shop**.
 - Tapping an **empty slot** opens the **build menu** for that slot, listing every shop type with its name and cost.
-- Choosing a shop you **can afford** builds it at once: the slot shows the shop, the cost is taken from your money, and the menu closes.
+- Choosing a shop you **can afford** builds it at once, **with no confirmation step**: the slot shows the shop, the cost is taken from your money, and the menu closes. (If mis-taps become a problem in playtesting, we revisit this.)
 - A shop you **cannot afford** is greyed out with a reason ("Need 1,500"), and tapping it does nothing.
 - Money can **never go below zero** by building.
 - Shops are placed instantly (no construction time) and start at `level = 1`.
-- You can build the **same shop type more than once** *(to confirm, see Open questions)*.
+- You can build the **same shop type more than once** (e.g. two Chai Stalls).
+- Tapping an **occupied slot** opens a small **shop info panel** showing the shop's name, with a **Close** button. No demolish yet.
 - **Only one menu or panel is open at a time.** Tapping outside it, or its **Close** button, closes it.
+- Tapping **another empty slot** while the build menu is open **moves the menu** to the newly tapped slot.
+- Building **works while the game is paused** (pause itself arrives in M5).
 - Mall state is **not saved** yet; closing the game resets it (saving arrives in M6).
 
 ## Numbers
@@ -36,9 +39,10 @@ As a player, I tap an empty space in my mall, choose a shop I can afford, and se
 | Kurta Shop cost | 2,500 | `data/shops.json` |
 | Phone Store cost | 4,000 | `data/shops.json` |
 | Slots per floor / floors | 4 / 2 | `data/balance.json` |
+| Currency symbol | "" (empty, so plain numbers) | `data/balance.json` |
 
 ## UI and feedback
-- **Top bar:** money, shown with thousands separators (e.g. "5,000").
+- **Top bar:** money as a plain number with thousands separators (e.g. "5,000"). The symbol comes from the currency setting in the data file, so ₹ or a game coin can be added later without code changes.
 - **Empty slot:** a clearly tappable outlined box, perhaps with a "+" in it.
 - **Build menu:** one large button per shop, showing a colour swatch, name and cost. Unaffordable shops are greyed out, with "Need X" in place of or under the cost.
 - **On build:** the slot fills with the shop's colour and name; the money updates immediately, with a short red "−1,000" floating above the money.
@@ -48,16 +52,18 @@ As a player, I tap an empty space in my mall, choose a shop I can afford, and se
 ## Edge cases
 - **Can't afford anything:** the menu still opens, all shops are greyed out, and nothing can be built.
 - **Exactly enough money:** building is allowed, and the money becomes 0.
-- **Tapping an occupied slot:** does not open the build menu. What it does instead is an open question.
+- **Tapping an occupied slot:** opens the shop info panel, never the build menu.
 - **Double-tapping a shop button quickly:** builds **once** and charges **once**.
-- **Tapping a different empty slot while the menu is open:** behaviour is an open question.
-- **Game paused:** there is no pause button until M5 (see Open questions). Planned rule: building still works while paused.
+- **Tapping a different empty slot while the menu is open:** the menu moves to the new slot, and nothing is built or charged.
+- **Tapping an occupied slot while the build menu is open:** the build menu closes and that shop's info panel opens.
+- **Game paused:** building still works and money updates immediately. Pause doesn't exist until M5, so this is **tested in M5**.
 - **Different screen shapes** (16:9 desktop, 20:9 phone, 4:3 tablet): the whole mall and the top bar are visible, nothing is cut off, and the slots are still big enough to tap.
 - **Mouse vs touch:** both behave the same. A tap is a click.
 
 ## Out of scope
 - Customers, sales or income (M2)
-- Demolishing or moving shops (see Open questions)
+- Demolishing or moving shops (later)
+- A pause button (M5)
 - Shop upgrades and levels above 1
 - More floors
 - Scrolling or zooming
@@ -74,8 +80,11 @@ As a player, I tap an empty space in my mall, choose a shop I can afford, and se
 - [ ] With exactly 1,000 money, a Chai Stall can be built and the money shows 0.
 - [ ] Money never shows a negative number after any sequence of taps.
 - [ ] Double-tapping a shop button quickly builds one shop and charges once.
-- [ ] Tapping an occupied slot does **not** open the build menu.
+- [ ] Tapping an occupied slot opens a small panel with that shop's name and a Close button, and **not** the build menu.
+- [ ] Building two shops of the same type (e.g. two Chai Stalls) works, and each is charged separately.
+- [ ] With the build menu open for one slot, tapping another empty slot moves the menu to the new slot, and money doesn't change.
 - [ ] Tapping outside the menu, or its Close button, closes it without spending money.
+- [ ] Only one menu or panel is ever open at a time.
 - [ ] Changing a cost in `data/shops.json` and re-running changes the cost in the game, with **no** script edits.
 - [ ] Everything above works with a **mouse** in the editor (F5) and in the web export.
 - [ ] Everything above works with **touch** in the browser's device view (or on a phone): buttons are easy to hit, and there are no hover-only effects.
@@ -91,12 +100,13 @@ As a player, I tap an empty space in my mall, choose a shop I can afford, and se
 - Use `Button` / `Control` nodes for anything tappable; they handle mouse and touch the same way.
 
 ## Open questions
-1. **Tapping an occupied slot in M1:** do nothing, show a small info panel (shop name + Close), or show info plus a **Demolish** button?
-2. **Pause:** pause arrives in M5. Confirm the rule "building works while paused", and that its test waits until M5. Or should M1 add a simple pause button now?
-3. **Tapping another empty slot while the menu is open:** switch the menu to the new slot, or just close it?
-4. **Duplicates:** can the player build the same shop type more than once (e.g. two Chai Stalls)?
-5. **Confirm step:** should building need a confirmation ("Build Phone Store for 4,000?"), or is picking from the menu enough? A confirmation guards against mis-taps on phones but adds a tap.
-6. **Currency display:** plain numbers for now, or ₹ already? (This is also an open question in `CLAUDE.md`.)
+*None. Decided 2026-12-19:*
+- Occupied slot → info panel (name + Close).
+- Building is allowed while paused (tested in M5).
+- Tapping another empty slot moves the menu there.
+- Duplicate shop types are allowed.
+- No confirmation step when building.
+- Money shows as plain numbers; the symbol is a data setting. (The long-term currency choice is still open in `CLAUDE.md`.)
 
 ## Playtest notes
 -
@@ -105,3 +115,5 @@ As a player, I tap an empty space in my mall, choose a shop I can afford, and se
 | Date | Change |
 |---|---|
 | 2026-12-19 | Spec created (Draft). |
+| 2026-12-19 | Decided: occupied-slot info panel, building while paused, menu moves between slots, duplicates allowed. Added matching acceptance criteria. |
+| 2026-12-19 | Decided: no confirmation step, plain-number money with the symbol set in data. Status → Ready. |
