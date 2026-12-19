@@ -51,7 +51,7 @@ func test_duplicate_types_allowed() -> void:
 
 
 func test_out_of_range_and_unknown_refused() -> void:
-	# An error line for the unknown shop id is expected in the output.
+	expect_errors(1)  # the unknown shop id logs one error on purpose
 	check_eq(mall.try_build(2, 0, "chai_stall"), false, "floor 2 doesn't exist")
 	check_eq(mall.try_build(0, 4, "chai_stall"), false, "slot 4 doesn't exist")
 	check_eq(mall.try_build(-1, 0, "chai_stall"), false, "negative floor refused")

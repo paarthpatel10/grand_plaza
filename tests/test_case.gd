@@ -5,6 +5,15 @@ extends RefCounted
 
 var failures: Array[String] = []
 
+## How many errors this test is SUPPOSED to log (e.g. when it feeds in a bad shop id
+## on purpose). Any other number of errors, including a crash, fails the test.
+var expected_errors := 0
+
+
+## Call at the start of a test that triggers errors on purpose.
+func expect_errors(count: int) -> void:
+	expected_errors = count
+
 
 ## Runs before every single test, so each test starts from a clean state.
 ## Test scripts override this when they need setup.

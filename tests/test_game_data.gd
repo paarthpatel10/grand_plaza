@@ -33,10 +33,10 @@ func test_balance_values() -> void:
 
 
 func test_unknown_shop_is_empty() -> void:
-	# An error line in the output is expected here.
+	expect_errors(1)  # this test logs one error on purpose
 	check_eq(GameData.get_shop("nope"), {}, "unknown shop id gives {}")
 
 
 func test_missing_file_returns_null() -> void:
-	# An error line in the output is expected here.
+	expect_errors(1)  # this test logs one error on purpose
 	check_eq(GameData.load_json("res://data/missing.json"), null, "missing file gives null")

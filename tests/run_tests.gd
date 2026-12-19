@@ -16,7 +16,15 @@ const TEST_SCRIPTS := [
 ]
 
 
+const ErrorCounter := preload("res://tests/error_counter.gd")
+
+var _errors := ErrorCounter.new()
+
+
 func _ready() -> void:
+	# Count every error Godot logs, so a test that crashes or logs an unexpected
+	# error is reported as FAIL instead of a false PASS.
+	OS.add_logger(_errors)
 	# Wait until Godot has finished setting up the window. Until then it refuses
 	# new scenes, and the scene tests need to add their scenes to it.
 	_run_all.call_deferred()
@@ -41,9 +49,25 @@ func _run_all() -> void:
 				continue
 			# A fresh object per test, so tests can't affect each other.
 			var test = script.new()
+			var nodes_before := get_tree().root.get_children()
+			var errors_before := _errors.error_count()
 			test.before_each()
 			# "await" lets a test wait for frames (e.g. for the layout); normal tests finish at once.
 			await test.call(test_name)
+
+			# A test must log exactly the errors it announced with expect_errors().
+			var new_errors := _errors.messages_since(errors_before)
+			if new_errors.size() != test.expected_errors:
+				test.failures.append("logged %d error(s), expected %d:" % [new_errors.size(), test.expected_errors])
+				for message in new_errors:
+					test.failures.append("    " + message)
+
+			# Remove any scene a test left behind (e.g. it crashed before freeing it),
+			# so it can't affect the next test.
+			for node in get_tree().root.get_children():
+				if not node in nodes_before:
+					node.free()
+
 			if test.failures.is_empty():
 				passed += 1
 				print("  PASS %s" % test_name)
