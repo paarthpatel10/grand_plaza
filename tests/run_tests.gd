@@ -10,10 +10,17 @@ const TEST_SCRIPTS := [
 	"res://tests/test_game_data.gd",
 	"res://tests/test_economy.gd",
 	"res://tests/test_mall_model.gd",
+	"res://tests/test_views.gd",
 ]
 
 
 func _ready() -> void:
+	# Wait until Godot has finished setting up the window. Until then it refuses
+	# new scenes, and the scene tests need to add their scenes to it.
+	_run_all.call_deferred()
+
+
+func _run_all() -> void:
 	var passed := 0
 	var failed := 0
 
