@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | In progress |
 | **Milestone** | M0 |
 | **Related** | `CLAUDE.md` sections 5 and 10, `V1_SPEC.md` section 11 |
 
@@ -29,7 +29,7 @@ As a player, I can open the game in my browser and see a title screen, so I know
 |---|---|
 | Base resolution | 1280×720 |
 | Background colour | Any calm, light placeholder colour, chosen during the build (the real look comes with the art pass) |
-| Godot version | Latest stable 4.x at install time: **record the exact number here** |
+| Godot version | **4.8.stable.official** (`6b1d9928d`), installed at `C:\Godot\` |
 
 ## UI and feedback
 - One screen: background colour plus the title label, centred and readable on both phone and desktop.
@@ -74,3 +74,4 @@ As a player, I can open the game in my browser and see a title screen, so I know
 |---|---|
 | 2026-12-19 | Spec created (Draft). M0 has not started; Godot is not installed yet. |
 | 2026-12-19 | Decided: the label reads "Grand Plaza", the background is a placeholder colour, Godot is the latest stable. Status → Ready. |
+| 2026-12-19 | Build started on branch `m0-setup`. Godot 4.8 installed (checksum verified). Created `project.godot`, folders, `scenes/main.tscn` and the Web preset. Headless import and run: no errors. Status → In progress. |
