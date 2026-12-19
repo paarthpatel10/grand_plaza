@@ -94,7 +94,8 @@ func test_only_buttons_and_background_catch_taps() -> void:
 		if not node is Control:
 			continue
 		var expected := Control.MOUSE_FILTER_IGNORE
-		if node is Button or node.name == "Background":
+		# Panels catch taps too, so tapping a menu's empty area doesn't close it.
+		if node is Button or node.name in ["Background", "BuildMenu", "ShopInfoPanel"]:
 			expected = Control.MOUSE_FILTER_STOP
 		check_eq(node.mouse_filter, expected, "mouse_filter of %s" % main.get_path_to(node))
 	main.free()

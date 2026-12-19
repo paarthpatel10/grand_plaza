@@ -3,7 +3,8 @@ extends Node
 ## then quits the game: exit code 0 means all passed, 1 means something failed.
 ##
 ## Run it from a terminal in the project folder:
-##   C:/Godot/Godot_v4.8-stable_win64_console.exe --headless --path . --scene res://tests/run_tests.tscn
+##   C:/Godot/Godot_v4.8-stable_win64_console.exe --path . --scene res://tests/run_tests.tscn
+## (No --headless: the click tests need a real window. A window flashes open and closes.)
 ## (Running it as a scene means our autoloads, like GameData, exist during the tests.)
 
 const TEST_SCRIPTS := [
@@ -11,6 +12,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_economy.gd",
 	"res://tests/test_mall_model.gd",
 	"res://tests/test_views.gd",
+	"res://tests/test_build_flow.gd",
 ]
 
 
@@ -40,7 +42,8 @@ func _run_all() -> void:
 			# A fresh object per test, so tests can't affect each other.
 			var test = script.new()
 			test.before_each()
-			test.call(test_name)
+			# "await" lets a test wait for frames (e.g. for the layout); normal tests finish at once.
+			await test.call(test_name)
 			if test.failures.is_empty():
 				passed += 1
 				print("  PASS %s" % test_name)

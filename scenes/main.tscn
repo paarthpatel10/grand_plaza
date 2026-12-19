@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="2_hud"]
 [ext_resource type="PackedScene" path="res://scenes/mall.tscn" id="3_mall"]
+[ext_resource type="PackedScene" path="res://ui/build_menu.tscn" id="4_menu"]
+[ext_resource type="PackedScene" path="res://ui/shop_info_panel.tscn" id="5_info"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -45,7 +47,17 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="BottomBar" type="Control" parent="Layout"]
+[node name="BottomBar" type="CenterContainer" parent="Layout"]
 custom_minimum_size = Vector2(0, 190)
 layout_mode = 2
 mouse_filter = 2
+
+[node name="BuildMenu" parent="Layout/BottomBar" instance=ExtResource("4_menu")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ShopInfoPanel" parent="Layout/BottomBar" instance=ExtResource("5_info")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
