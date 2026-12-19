@@ -254,3 +254,9 @@ Update this section at the end of each work session.
   - Wrote specs for M0 and M1, answered all their open questions, and moved both to **Ready**.
   - Pushed to GitHub (`paarthpatel10/grand_plaza`) and added the branch-per-milestone rules.
   - Next step: install Godot, then Plan M0 on branch `m0-setup`.
+- **2026-12-19 (evening): M0 done ✅**
+  - Installed Godot **4.8.stable** at `C:\Godot\` (checksum verified). Only the Web export templates are installed so far.
+  - Moved the project from OneDrive to **`C:\Dev\grand_plaza`**.
+  - Built M0 on branch `m0-setup`: project settings, folders, main scene with the "Grand Plaza" title, and the Web preset (single-threaded).
+  - Verified in the editor, the browser and the phone view. The Definition of Done passed, and it was merged to `main` through a pull request.
+  - Next step: **M1 (Building)**. The spec is Ready, so we start with the Plan step on branch `m1-building`.
