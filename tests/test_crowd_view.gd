@@ -128,3 +128,19 @@ func test_face_matches_mood() -> void:
 	check_eq(view.face_color(), CustomerView.ANGRY_COLOR, "mood 30: red face")
 	check_eq(CustomerView.ANGRY_COLOR, Color("#E2483D"), "the red from the style guide")
 	main.free()
+
+
+func test_long_queue_stays_on_walkway() -> void:
+	# A long queue squeezes together instead of running off the end of the walkway.
+	await _start()
+	main.mall_model.try_build(0, 3, "phone_store")  # rightmost shop, serves only 2
+	for i in 40:
+		crowd.spawn_customer("electronics", 600)
+	_run(8.0)
+	check(crowd.queue_count(0, 3) > 30, "a long queue formed (%d)" % crowd.queue_count(0, 3))
+	await main.get_tree().process_frame
+	var geo := crowd.geometry
+	var walkway_end: float = main.mall.walk_point(0, geo.stairs_x + Mall.SIDE_WIDTH / 2.0).x
+	for view in _views():
+		check(view.global_position.x <= walkway_end, "customer at x=%s stays on the walkway (ends at %s)" % [view.global_position.x, walkway_end])
+	main.free()

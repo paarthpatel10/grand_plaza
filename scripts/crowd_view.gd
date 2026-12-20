@@ -92,7 +92,14 @@ func _line_offset(c: CustomerSim) -> float:
 	var middle := (capacity - 1) / 2.0
 	if c.line_pos < capacity:
 		return (c.line_pos - middle) * SERVE_SPREAD
-	return middle * SERVE_SPREAD + (c.line_pos - capacity + 1) * QUEUE_STEP
+	# The queue lines up to the right. A long queue squeezes closer together so it
+	# never runs past the end of the walkway (just right of the stairs).
+	var start := middle * SERVE_SPREAD
+	var queue_length := _crowd.queue_count(c.target_floor, c.target_slot)
+	var walkway_end := _crowd.geometry.stairs_x + Mall.SIDE_WIDTH / 2.0 - 8.0
+	var room := walkway_end - _crowd.geometry.door_x[c.target_slot] - start
+	var step := minf(QUEUE_STEP, room / maxi(queue_length, 1))
+	return start + (c.line_pos - capacity + 1) * step
 
 
 ## A green "+20" rises from the top of the shop and fades away.

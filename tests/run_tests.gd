@@ -18,6 +18,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_views.gd",
 	"res://tests/test_build_flow.gd",
 	"res://tests/test_crowd_view.gd",
+	"res://tests/test_stress.gd",
 ]
 
 

@@ -32,6 +32,8 @@ func _ready() -> void:
 	crowd = CrowdSim.new(mall_model, Mall.make_geometry(mall_model.slots_per_floor), rng)
 	GameClock.tick.connect(crowd.step)
 	crowd_layer.setup(crowd, mall)
+	# Developer-only stress test button (hidden in release builds).
+	%DebugPanel.add_customers_requested.connect(_on_add_customers_requested)
 
 	mall.slot_tapped.connect(_on_slot_tapped)
 	build_menu.shop_chosen.connect(_on_shop_chosen)
@@ -40,6 +42,12 @@ func _ready() -> void:
 	# Every tap that isn't on a button or a panel falls through to the background.
 	background.gui_input.connect(_on_background_input)
 	close_panels()
+
+
+## Debug: adds many customers at once, ignoring the usual maximum.
+func _on_add_customers_requested(count: int) -> void:
+	for i in count:
+		crowd.spawn_customer()
 
 
 func _on_slot_tapped(floor_index: int, slot_index: int) -> void:

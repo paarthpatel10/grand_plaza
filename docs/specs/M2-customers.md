@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | In progress |
 | **Milestone** | M2 |
 | **Related** | `CLAUDE.md` sections 6 and 10, `V1_SPEC.md` sections 2, 3 (walking), 5 and 10; `docs/specs/M1-building.md`; `VISUAL_STYLE_REFERENCE.md` |
 
