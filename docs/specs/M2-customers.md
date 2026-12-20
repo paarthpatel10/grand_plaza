@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | In progress |
+| **Status** | Done |
 | **Milestone** | M2 |
 | **Related** | `CLAUDE.md` sections 6 and 10, `V1_SPEC.md` sections 2, 3 (walking), 5 and 10; `docs/specs/M1-building.md`; `VISUAL_STYLE_REFERENCE.md` |
 
@@ -95,26 +95,26 @@ As a player, I build a Chai Stall and watch customers who want chai walk over to
 - Final art and animation (placeholder shapes in mockup C's palette only)
 
 ## Acceptance criteria
-- [ ] With no shops built, customers appear at the entrance about every 5 s, turn sad and walk back out. Money doesn't change.
-- [ ] After building a Chai Stall, customers who want drinks walk to it, wait about 4 s, and money goes up by exactly 20 per customer, with a "+20" floating above the stall.
-- [ ] Customers who want something no shop sells, or can't afford, leave without buying, and their face changes.
-- [ ] A customer whose shop is on the first floor walks to the stairs, climbs them, walks to the shop, and comes back down the stairs to leave.
-- [ ] A shop never serves more customers at once than its capacity; extra customers queue outside, and leave sad if they wait more than 10 s.
-- [ ] With two matching shops, customers usually pick the closer one, unless it has a queue.
-- [ ] The number of customers in the mall never goes above the maximum (except with the debug button).
-- [ ] The face above each customer matches their mood (green smile / yellow flat / red frown).
-- [ ] Changing the spawn time, budget range or a shop's price in the data files changes the game, with no script edits.
-- [ ] Building shops, the build menu and the info panel still work as in M1 while customers walk around, and customers never block a tap.
-- [ ] **Stress test:** in the web export in Chrome, the debug button adds 200 customers and the FPS counter stays at 50 or above.
-- [ ] Works at 16:9, 20:9 and 4:3 window shapes, with mouse in the editor and touch in the browser's device view.
-- [ ] No errors or warnings in the Output panel during any of the above.
+- [x] With no shops built, customers appear at the entrance about every 5 s, turn sad and walk back out. Money doesn't change.
+- [x] After building a Chai Stall, customers who want drinks walk to it, wait about 4 s, and money goes up by exactly 20 per customer, with a "+20" floating above the stall.
+- [x] Customers who want something no shop sells, or can't afford, leave without buying, and their face changes.
+- [x] A customer whose shop is on the first floor walks to the stairs, climbs them, walks to the shop, and comes back down the stairs to leave.
+- [x] A shop never serves more customers at once than its capacity; extra customers queue outside, and leave sad if they wait more than 10 s.
+- [x] With two matching shops, customers usually pick the closer one, unless it has a queue.
+- [x] The number of customers in the mall never goes above the maximum (except with the debug button).
+- [x] The face above each customer matches their mood (green smile / yellow flat / red frown).
+- [x] Changing the spawn time, budget range or a shop's price in the data files changes the game, with no script edits.
+- [x] Building shops, the build menu and the info panel still work as in M1 while customers walk around, and customers never block a tap.
+- [x] **Stress test:** in the web export in Chrome, the debug button adds 200 customers and the FPS counter stays at 50 or above.
+- [x] Works at 16:9, 20:9 and 4:3 window shapes, with mouse in the editor and touch in the browser's device view.
+- [x] No errors or warnings in the Output panel during any of the above.
 
 ## Technical notes
 - **Simulation vs view** (`V1_SPEC.md` section 10):
   - The customer "brain" (`CustomerSim`: wish, budget, mood, state, position as floor plus distance) is plain GDScript with no drawing.
   - A `CustomerView` scene only reads it and draws it.
   - Decisions run on a slow **tick** (a few times per second). Only the smooth walking runs every frame.
-- **Mall model:** shops gain run-time data (people being served, queue). Shop choice is one function, `score_shop()`, ready for M8.
+- **Shop run-time data** (people being served, queue) lives in `CrowdSim`, not `MallModel`: it isn't saved and belongs to the customers' rules. Shop choice is one function, `score_shop()`, ready for M8.
 - **Economy:** a new `earn(amount)` adds money and emits `money_changed`.
 - **Data:** new numbers go in `data/balance.json`, and the existing `shops.json` fields (price, capacity, serve time) start being used.
 - **Ticks:** a simple `GameClock` autoload now owns the tick, so speed controls in M5 only need to change how often it runs.
@@ -130,8 +130,33 @@ As a player, I build a Chai Stall and watch customers who want chai walk over to
 - At most 30 customers in the mall at once (the debug button ignores this).
 
 ## Playtest notes
-*Filled in after playing.*
--
+- 2026-12-20: Developer checked all 13 acceptance criteria in the editor (F5) and in the debug web export in Chrome, including the +200 stress test at 50 FPS or more, and touch in the browser's device view. All passed.
+- **Found while playing:** customers being served shook quickly from side to side. Cause: the smooth-walking code restarted from their last walking spot every tick. Fixed, with a regression test (`test_standing_customer_stays_still`).
+- **Found by the final code review:** queueing customers teleported into line, and back to the door when giving up. Queue spots now live in the simulation, so people walk into line and move up. Guarded by `test_no_figure_ever_jumps` (real clock, no figure may move more than 20 px in a frame).
+- **Performance** (Windows build, GTX 1650): 144 FPS with about 150 customers, about 95 FPS with about 300.
+- Automated tests: 80 passing (`tests/run_tests.tscn`, F6 in the editor).
+- **Known small issues, left for later:**
+  - Patience is effectively 10.1 s, because of float rounding.
+  - A customer promoted from the queue can be served 0.1 s faster than the others.
+  - A spawn interval below 0.1 s would break the spawn timer (not reachable with current data).
+  - When 200 customers arrive at once they all pick the same shop per wish, because people still walking don't count as a queue yet.
+  - The "+20" float on the top floor rises into the money bar.
+  - Customers are small and the faces of people being served overlap a little. Revisit sizes in the art pass.
+- **For M5:** remove or hide the debug panel before M7. Speed controls only need to change `GameClock.speed`.
+
+### Definition of Done
+- [x] All acceptance criteria pass
+- [x] No errors or warnings in the Output panel
+- [x] Works in the Godot editor
+- [x] Works in the web export (desktop browser)
+- [x] Works with touch: checked in the browser's device view
+- [x] Balance numbers in data files: all customer numbers are in `data/balance.json`, and shop prices, capacity and serve time in `data/shops.json`
+- [x] Save and load still work: N/A until M6
+- [x] Code readable with short comments explaining the why
+- [ ] A new player can understand it: not yet tested with someone new (developer-only playtest so far)
+- [x] Spec status, playtest notes and change log updated
+- [x] Progress log in `CLAUDE.md` updated
+- [ ] Committed to Git, and merged to `main` through a pull request (pull request opened)
 
 ## Change log
 | Date | Change |
@@ -139,3 +164,4 @@ As a player, I build a Chai Stall and watch customers who want chai walk over to
 | 2026-12-20 | Spec created (Draft) from `V1_SPEC.md` section 5. |
 | 2026-12-20 | Open questions answered (faces in M2, walkway strips, stand at door with progress, max 30). Status: Ready. |
 | 2026-12-20 | Build: faces drawn as coloured circles instead of emoji (no emoji font on web); long queues squeeze to stay on the walkway; customers walk into their place in line. Status: In progress. |
+| 2026-12-20 | Verified by the developer (all criteria pass). Shaking and queue-teleport bugs fixed. Status: Done. |
