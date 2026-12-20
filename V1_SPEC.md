@@ -276,4 +276,4 @@ The following are not in version 1, on purpose:
 - **Currency:** ₹ for India, or one neutral in-game currency for all cities? (Needed by M7 for display.)
 - **Trademark check** on "Mall Tycoon" before any public store release (not needed for itch.io friend tests).
 - **Balance numbers:** we'll tune these by playing (M2 onwards).
-- **Placeholder look:** coloured rectangles until the core works, then a first pass of clean flat 2D shapes, if there's time, before M7.
+- **Placeholder look:** simple shapes in mockup C's layout and palette (`docs/references/`) until the core works. The detailed pixel-art pass comes after the core game is done.

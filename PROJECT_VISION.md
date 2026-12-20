@@ -18,7 +18,7 @@ These refine the rest of this document. Where they differ from a later section, 
 
 - **Headline feature: run each shop yourself.** Every shop has shared levers (Equipment, Marketing, Products, Level) plus one unique twist per shop type. This system comes right after version 1.
 - **India first:** the first location and all prototypes are set in India. Growing the mall unlocks new cities (e.g. USA, London, Japan), each with its own culture, shops and events.
-- **Art and tone:** clean flat 2D, cozy with light humour.
+- **Art and tone:** warm pixel art (whole mall on one screen, visible shop interiors), cozy with light humour.
 - **Difficulty:** soft failure. No game over, but decisions have consequences.
 - **Platforms:** web and mobile first; a paid PC/Steam version is a possible later step.
 - **Money:** never forced ads, never pay-to-win.
@@ -267,7 +267,7 @@ The simulation should continue to feel alive even when the player is not activel
 
 # 6. Visual Direction and Art Style
 
-The visual direction is **clean flat 2D**: simple shapes and bright colours that scale cleanly to every screen size and are quick for a solo developer to produce. *(Changed from pixel art on 2026-12-19.)*
+The visual direction is **warm pixel art**: the whole mall on one screen in a side view, shops with visible interiors, and small expressive people. The rules are in `VISUAL_STYLE_REFERENCE.md`, and the approved mockup is `docs/references/mockup_C_style_reference.png`. *(Changed to flat 2D on 2026-12-19, then back to pixel art after the art-style session on 2026-12-20.)* We use simple placeholder shapes until the core game is done; the detailed art pass comes last.
 
 The tone is **cozy with light humour**, for example funny customer thoughts.
 

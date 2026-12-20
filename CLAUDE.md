@@ -7,6 +7,10 @@ Related documents:
 - `V1_SPEC.md`: the detailed design of version 1, the version we are building now.
 - `docs/specs/`: one spec per feature or milestone (start from `docs/specs/_TEMPLATE.md`).
 - `docs/DEFINITION_OF_DONE.md`: the checklist every feature must pass.
+- `docs/plans/`: one implementation plan per milestone (written in the Plan step).
+- `VISUAL_STYLE_REFERENCE.md` and `docs/references/`: the art direction, approved mockups and inspiration images (see `docs/references/README.md`).
+
+**Where we are now:** M0 and M1 are done. **M2 (Customers)**: the spec is Ready and the plan is being written (`docs/plans/2026-12-20-M2-customers.md`). Run the tests with F6 on `tests/run_tests.tscn`, or with `"C:/Godot/Godot_v4.8-stable_win64_console.exe" --path . --scene res://tests/run_tests.tscn`.
 
 ---
 
@@ -275,4 +279,6 @@ Update this section at the end of each work session.
   - Reference screenshots of other games stay local in `refrence images/`, which is gitignored and must never be committed or shipped.
   - The detailed art pass waits until the core game is done. Until then: placeholder shapes in C's palette and layout.
   - To fix before release: the tagline "MAKE IT AN EMPIRE" in the style document echoes "Shop Empire".
-  - Next step: Spec **M2 (Customers)**.
+  - Wrote the **M2 (Customers)** spec and marked it **Ready**. The answers: mood faces show in M2, a walkway strip under each floor, customers stand at the door while served, at most 30 customers at once.
+  - Tidied the docs: the art references have clear names and an index (`docs/references/README.md`), `docs/` is hidden from Godot so its images stay out of the web build, and the older docs now say pixel art instead of flat 2D.
+  - Next step: **Plan M2** on branch `m2-customers`.
