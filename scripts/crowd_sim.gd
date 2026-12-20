@@ -30,8 +30,10 @@ var walk_speed: float
 var stairs_time: float
 var queue_penalty: float
 
+## Where things are along the walkways (read by the crowd view too).
+var geometry: WalkGeometry
+
 var _model: MallModel
-var _geo: WalkGeometry
 var _rng: RandomNumberGenerator
 var _spawn_timer := 0.0
 var _next_id := 1
@@ -42,7 +44,7 @@ var _queue := {}
 
 func _init(model: MallModel, geometry: WalkGeometry, rng: RandomNumberGenerator) -> void:
 	_model = model
-	_geo = geometry
+	self.geometry = geometry
 	_rng = rng
 	var b: Dictionary = GameData.balance
 	spawn_interval = b["spawn_interval"]
@@ -89,9 +91,9 @@ func spawn_customer(wish := "", budget := -1) -> CustomerSim:
 	c.mood = start_mood
 	c.state = CustomerSim.State.ENTER
 	c.floor_index = 0
-	c.x = _geo.entrance_x
+	c.x = geometry.entrance_x
 	# Walk a few steps in before deciding, so the player sees them arrive.
-	c.path = _geo.route(0, c.x, 0, _geo.inside_x)
+	c.path = geometry.route(0, c.x, 0, geometry.inside_x)
 	customers.append(c)
 	customer_added.emit(c)
 	return c
@@ -133,7 +135,7 @@ func choose_shop(c: CustomerSim) -> Vector2i:
 ## v1: closer is better, and every person waiting (plus one if the shop is full)
 ## costs queue_penalty seconds. M8 will add marketing and shop level here.
 func score_shop(c: CustomerSim, floor_index: int, slot_index: int) -> float:
-	var walk := _geo.walk_seconds(c.floor_index, c.x, floor_index, _geo.door_x[slot_index],
+	var walk := geometry.walk_seconds(c.floor_index, c.x, floor_index, geometry.door_x[slot_index],
 		walk_speed, stairs_time)
 	var waiting := queue_count(floor_index, slot_index)
 	var capacity: int = _shop_def_at(floor_index, slot_index).get("capacity", 0)
@@ -220,7 +222,7 @@ func _decide(c: CustomerSim) -> void:
 		c.target_floor = best.x
 		c.target_slot = best.y
 		c.state = CustomerSim.State.WALK_TO_SHOP
-		c.path = _geo.route(c.floor_index, c.x, best.x, _geo.door_x[best.y])
+		c.path = geometry.route(c.floor_index, c.x, best.x, geometry.door_x[best.y])
 	elif _has_shop_for(c.wish):
 		c.change_mood(mood_too_expensive, "Too expensive!")
 		_go_to_exit(c)
@@ -234,7 +236,7 @@ func _arrive_at_shop(c: CustomerSim) -> void:
 	var key := Vector2i(c.target_floor, c.target_slot)
 	var serving: Array = _serving.get_or_add(key, [])
 	var queue: Array = _queue.get_or_add(key, [])
-	if serving.size() < _capacity_at(key):
+	if serving.size() < capacity_at(key):
 		_start_serving(c, key)
 	else:
 		c.state = CustomerSim.State.QUEUE
@@ -276,14 +278,14 @@ func _give_up(c: CustomerSim) -> void:
 ## Moves people from the front of the queue into free places: first come, first served.
 func _fill_free_places(key: Vector2i) -> void:
 	var queue: Array = _queue[key]
-	while _serving[key].size() < _capacity_at(key) and not queue.is_empty():
+	while _serving[key].size() < capacity_at(key) and not queue.is_empty():
 		_start_serving(queue.pop_front(), key)
 
 
 ## Tells each customer at a shop their place, so the view can spread them out:
 ## 0..capacity-1 for those being served, capacity + i for the queue.
 func _update_lines(key: Vector2i) -> void:
-	var capacity := _capacity_at(key)
+	var capacity := capacity_at(key)
 	var serving: Array = _serving.get(key, [])
 	var queue: Array = _queue.get(key, [])
 	for i in serving.size():
@@ -292,13 +294,14 @@ func _update_lines(key: Vector2i) -> void:
 		queue[i].line_pos = capacity + i
 
 
-func _capacity_at(key: Vector2i) -> int:
+## How many customers that shop can serve at once (0 for an empty slot).
+func capacity_at(key: Vector2i) -> int:
 	return _shop_def_at(key.x, key.y).get("capacity", 0)
 
 
 func _go_to_exit(c: CustomerSim) -> void:
 	c.state = CustomerSim.State.WALK_TO_EXIT
-	c.path = _geo.route(c.floor_index, c.x, 0, _geo.entrance_x)
+	c.path = geometry.route(c.floor_index, c.x, 0, geometry.entrance_x)
 
 
 func _has_shop_for(wish: String) -> bool:
