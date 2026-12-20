@@ -69,6 +69,7 @@ static func make_geometry(slots_per_floor: int) -> WalkGeometry:
 		geo.door_x.append(first_slot_left + s * (SLOT_WIDTH + GAP) + SLOT_WIDTH / 2.0)
 	var stairs_left := first_slot_left + slots_per_floor * (SLOT_WIDTH + GAP)
 	geo.stairs_x = stairs_left + SIDE_WIDTH / 2.0
+	geo.walkway_end_x = stairs_left + SIDE_WIDTH - 8.0
 	return geo
 
 

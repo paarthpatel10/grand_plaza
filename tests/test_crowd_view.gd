@@ -144,3 +144,54 @@ func test_long_queue_stays_on_walkway() -> void:
 	for view in _views():
 		check(view.global_position.x <= walkway_end, "customer at x=%s stays on the walkway (ends at %s)" % [view.global_position.x, walkway_end])
 	main.free()
+
+
+func test_standing_customer_stays_still() -> void:
+	# Bug report: customers being served shook quickly from side to side.
+	# Walk the customer to the stall tick by tick with real frames in between (like
+	# the real game), then check their figure doesn't move while they're served.
+	await _start()
+	main.mall_model.try_build(0, 0, "chai_stall")
+	var c := crowd.spawn_customer("drinks", 100)
+	var guard := 0
+	while c.state != CustomerSim.State.SERVED and guard < 100:
+		crowd.step(TICK)
+		await main.get_tree().process_frame
+		guard += 1
+	check(c.state == CustomerSim.State.SERVED, "reached the stall")
+	await main.get_tree().create_timer(0.2).timeout  # let the arrival slide finish
+	var view: Node2D = _views()[0]
+	var xs := []
+	for i in 30:  # about half a second: several clock ticks
+		await main.get_tree().process_frame
+		xs.append(view.global_position.x)
+	var spread: float = xs.max() - xs.min()
+	check(spread < 0.5, "a customer being served stands still (moved %s px)" % spread)
+	main.free()
+
+
+func test_no_figure_ever_jumps() -> void:
+	# With the real clock running, no figure may jump: people walk to their spot
+	# in a queue, move up in it, and walk away when they give up.
+	main = load("res://scenes/main.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(main)
+	crowd = main.crowd
+	crowd.max_customers = 0
+	crowd.patience = 2.0  # so some give up within this short test
+	layer = main.get_node("%CrowdLayer")
+	await main.get_tree().process_frame
+	main.mall_model.try_build(0, 0, "chai_stall")  # serves 3 at once
+	for i in 8:
+		crowd.spawn_customer("drinks", 100)
+	var last := {}  # view -> position in the previous frame
+	var worst := 0.0
+	var timer := main.get_tree().create_timer(5.0)
+	while timer.time_left > 0.0:
+		await main.get_tree().process_frame
+		for view in _views():
+			if last.has(view):
+				worst = maxf(worst, view.global_position.distance_to(last[view]))
+			last[view] = view.global_position
+	check(crowd.queue_count(0, 0) + crowd.serving_count(0, 0) < 8, "some were served or gave up during the test")
+	check(worst <= 20.0, "no figure jumps more than 20 px in one frame (worst %s px)" % worst)
+	main.free()

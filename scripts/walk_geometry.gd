@@ -14,6 +14,11 @@ var inside_x := 0.0
 var stairs_x := 0.0
 ## door_x[slot] = middle of that shop slot, where customers stand to be served.
 var door_x: Array[float] = []
+## The right end of the walkway. Queues never stretch past it.
+var walkway_end_x := 0.0
+
+const SERVE_SPREAD := 16.0  # px between customers being served at the same shop
+const QUEUE_STEP := 18.0    # px between customers in a queue (less if the queue is long)
 
 
 ## The waypoints to walk from one spot to another. Each is {"floor": int, "x": float}.
@@ -30,6 +35,20 @@ func route(from_floor: int, _from_x: float, to_floor: int, to_x: float) -> Array
 			points.append({"floor": f, "x": stairs_x})
 	points.append({"floor": to_floor, "x": to_x})
 	return points
+
+
+## Where a customer stands at a shop. Those being served (line_pos 0..capacity-1)
+## stand side by side around the door; the queue (line_pos capacity, capacity+1, ...)
+## lines up to the right, squeezing closer together if it would run past the
+## walkway's end.
+func line_spot_x(slot_index: int, line_pos: int, capacity: int, queue_length: int) -> float:
+	var door := door_x[slot_index]
+	var middle := (capacity - 1) / 2.0
+	if line_pos < capacity:
+		return door + (line_pos - middle) * SERVE_SPREAD
+	var start := door + middle * SERVE_SPREAD
+	var step := minf(QUEUE_STEP, (walkway_end_x - start) / maxi(queue_length, 1))
+	return start + (line_pos - capacity + 1) * step
 
 
 ## How long the walk takes: horizontal distance / speed, plus stairs_time per floor.

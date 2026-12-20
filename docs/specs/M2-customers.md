@@ -36,7 +36,7 @@ As a player, I build a Chai Stall and watch customers who want chai walk over to
 - After buying (or giving up) they walk to the exit and disappear.
 
 **Mood in M2**
-- Mood is kept between 0 and 100, and a **face above the head** shows it: 😀 for 70 or more, 😐 for 40–69, 😠 below 40.
+- Mood is kept between 0 and 100, and a **face above the head** shows it: a green smile for 70 or more, a yellow flat face for 40–69, a red frown below 40. (Faces are drawn as small circles, not emoji, because the web version has no emoji font.)
 - Every mood change stores its **reason**. Reasons and thoughts become visible when you tap a customer in **M5**.
 - Litter, "So much walking!" and mall happiness come in **M4**.
 
@@ -56,7 +56,7 @@ As a player, I build a Chai Stall and watch customers who want chai walk over to
 | Budget range | 30–600 | `data/balance.json` |
 | Starting mood | 70 | `data/balance.json` |
 | Mood changes (bought / nothing I want / too expensive / queue too long) | +20 / −30 / −15 / −20 | `data/balance.json` |
-| Face thresholds | 😀 70+, 😐 40–69, 😠 below 40 | `data/balance.json` |
+| Face thresholds | green 70+, yellow 40–69, red below 40 | `data/balance.json` |
 | Patience at a full shop | 10 s | `data/balance.json` |
 | Walking speed | 120 px/s | `data/balance.json` |
 | Time to climb the stairs | 2 s | `data/balance.json` |
@@ -102,7 +102,7 @@ As a player, I build a Chai Stall and watch customers who want chai walk over to
 - [ ] A shop never serves more customers at once than its capacity; extra customers queue outside, and leave sad if they wait more than 10 s.
 - [ ] With two matching shops, customers usually pick the closer one, unless it has a queue.
 - [ ] The number of customers in the mall never goes above the maximum (except with the debug button).
-- [ ] The face above each customer matches their mood (😀 / 😐 / 😠).
+- [ ] The face above each customer matches their mood (green smile / yellow flat / red frown).
 - [ ] Changing the spawn time, budget range or a shop's price in the data files changes the game, with no script edits.
 - [ ] Building shops, the build menu and the info panel still work as in M1 while customers walk around, and customers never block a tap.
 - [ ] **Stress test:** in the web export in Chrome, the debug button adds 200 customers and the FPS counter stays at 50 or above.
@@ -138,3 +138,4 @@ As a player, I build a Chai Stall and watch customers who want chai walk over to
 |---|---|
 | 2026-12-20 | Spec created (Draft) from `V1_SPEC.md` section 5. |
 | 2026-12-20 | Open questions answered (faces in M2, walkway strips, stand at door with progress, max 30). Status: Ready. |
+| 2026-12-20 | Build: faces drawn as coloured circles instead of emoji (no emoji font on web); long queues squeeze to stay on the walkway; customers walk into their place in line. Status: In progress. |

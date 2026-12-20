@@ -8,8 +8,6 @@ extends Control
 
 const CustomerViewScene := preload("res://scenes/customer_view.tscn")
 
-const SERVE_SPREAD := 16.0  # px between customers being served at the same shop
-const QUEUE_STEP := 18.0    # px between customers in a queue
 const STAIRS_SLANT := 30.0  # px sideways while climbing, so the stairs look diagonal
 ## A figure that would jump further than this in one frame (a new route, a window
 ## resize, a test stepping many ticks at once) snaps instead of sliding.
@@ -30,18 +28,36 @@ func setup(crowd: CrowdSim, mall: Mall) -> void:
 	crowd.customer_added.connect(_on_customer_added)
 	crowd.customer_removed.connect(_on_customer_removed)
 	crowd.sale_made.connect(_on_sale_made)
+	# Connected AFTER main.gd connected crowd.step, so on each tick the crowd moves
+	# first and then we read the new spots.
+	GameClock.tick.connect(_on_tick)
 	for c in crowd.customers:
 		_on_customer_added(c)
 
 
+## Each tick moves customers one small step. Every figure then slides from the spot
+## of the previous tick ("from") to the spot of this tick ("to") until the next tick,
+## so walking looks smooth instead of jumping 10 times a second. A customer standing
+## still gets from == to, so they don't move at all.
+func _on_tick(_dt: float) -> void:
+	for c in _views:
+		var view: CustomerView = _views[c]
+		var from: Vector2 = view.get_meta("to")
+		var to := _screen_spot(c)
+		if from.distance_to(to) > SNAP_DISTANCE:
+			from = to
+		view.set_meta("from", from)
+		view.set_meta("to", to)
+
+
 func _process(_delta: float) -> void:
-	# Each tick moves customers a small step. Between ticks we slide the figure from
-	# where it was drawn towards its new spot, so walking looks smooth, not jumpy.
 	var fraction := GameClock.tick_fraction()
 	for c in _views:
 		var view: CustomerView = _views[c]
 		var target := _screen_spot(c)
-		if target != view.get_meta("to", Vector2.INF):
+		if target != view.get_meta("to"):
+			# The spot changed outside a tick (the window was resized, or a test
+			# stepped the crowd by hand): slide from where the figure is now.
 			var from: Vector2 = view.global_position
 			if from.distance_to(target) > SNAP_DISTANCE:
 				from = target
@@ -79,27 +95,9 @@ func _screen_spot(c: CustomerSim) -> Vector2:
 		var going_up := c.climbing_to > c.floor_index
 		var slant := lerpf(-STAIRS_SLANT, STAIRS_SLANT, c.climb_t)
 		return a.lerp(b, c.climb_t) + Vector2(slant if going_up else -slant, 0)
-	var spot := _mall.walk_point(c.floor_index, c.x)
-	if c.state == CustomerSim.State.SERVED or c.state == CustomerSim.State.QUEUE:
-		spot.x += _line_offset(c)
-	return spot
-
-
-## Spreads people out at a shop: those being served stand around the door, and
-## the queue lines up to the right.
-func _line_offset(c: CustomerSim) -> float:
-	var capacity := _crowd.capacity_at(Vector2i(c.target_floor, c.target_slot))
-	var middle := (capacity - 1) / 2.0
-	if c.line_pos < capacity:
-		return (c.line_pos - middle) * SERVE_SPREAD
-	# The queue lines up to the right. A long queue squeezes closer together so it
-	# never runs past the end of the walkway (just right of the stairs).
-	var start := middle * SERVE_SPREAD
-	var queue_length := _crowd.queue_count(c.target_floor, c.target_slot)
-	var walkway_end := _crowd.geometry.stairs_x + Mall.SIDE_WIDTH / 2.0 - 8.0
-	var room := walkway_end - _crowd.geometry.door_x[c.target_slot] - start
-	var step := minf(QUEUE_STEP, room / maxi(queue_length, 1))
-	return start + (c.line_pos - capacity + 1) * step
+	# Everywhere else (walking, queueing, being served) the simulation already
+	# knows the exact spot, including each person's place in line.
+	return _mall.walk_point(c.floor_index, c.x)
 
 
 ## A green "+20" rises from the top of the shop and fades away.

@@ -160,10 +160,12 @@ func _step_customer(c: CustomerSim, dt: float) -> void:
 			if _move(c, dt):
 				_arrived(c)
 		CustomerSim.State.SERVED:
+			_move(c, dt)  # still stepping into their spot at the shop
 			c.serve_left -= dt
 			if c.serve_left <= 0.0001:  # tiny margin: 40 x 0.1 isn't exactly 4.0 in floats
 				_finish_serving(c)
 		CustomerSim.State.QUEUE:
+			_move(c, dt)  # walking to (or moving up to) their place in the queue
 			c.wait_time += dt
 			if c.wait_time >= patience:
 				_give_up(c)
@@ -282,16 +284,19 @@ func _fill_free_places(key: Vector2i) -> void:
 		_start_serving(queue.pop_front(), key)
 
 
-## Tells each customer at a shop their place, so the view can spread them out:
-## 0..capacity-1 for those being served, capacity + i for the queue.
+## Gives each customer at a shop their place (0..capacity-1 while served,
+## capacity + i in the queue) and sends them walking to that spot. So people
+## really walk into line and move up in it, instead of jumping.
 func _update_lines(key: Vector2i) -> void:
 	var capacity := capacity_at(key)
 	var serving: Array = _serving.get(key, [])
 	var queue: Array = _queue.get(key, [])
-	for i in serving.size():
-		serving[i].line_pos = i
-	for i in queue.size():
-		queue[i].line_pos = capacity + i
+	var everyone: Array = serving + queue
+	for i in everyone.size():
+		var c: CustomerSim = everyone[i]
+		c.line_pos = i if i < serving.size() else capacity + (i - serving.size())
+		var spot := geometry.line_spot_x(key.y, c.line_pos, capacity, queue.size())
+		c.path = [{"floor": key.x, "x": spot}]
 
 
 ## How many customers that shop can serve at once (0 for an empty slot).
