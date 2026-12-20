@@ -48,7 +48,7 @@ Related documents:
 - **Locations:** everyone starts in **India**. Growing the mall unlocks new cities (for example USA, London, Japan), each with its own shops, culture and events. All prototypes are built in India first.
 - **Difficulty:** soft failure. There is no game over, but bad decisions hurt (money dips, customers leave unhappy, the mall rating drops).
 - **Sessions:** fun in 5 minutes. After v1: a "While you were away" summary with small, capped offline earnings.
-- **Tone and art:** cozy with light humour (funny customer thoughts), in **clean flat 2D** with bright, simple shapes.
+- **Tone and art:** cozy with light humour (funny customer thoughts), in **warm pixel art**: the whole mall on one screen as a side view, with visible shop interiors. See `VISUAL_STYLE_REFERENCE.md` and the approved mockup `docs/references/mockup_C_style_reference.png`. Until the core game works we keep simple placeholder art; the detailed art pass comes once only the art is left.
 - **Money:** optional rewarded ads and cosmetics. **Never forced ads, never pay-to-win.** A paid PC/Steam version is possible later.
 - **Constraints:** solo developer, first game, 10–20 hours per week, Windows only (no Mac yet).
 - **6-month goal (around June 2027):** a polished web demo on itch.io or CrazyGames, played by real strangers who give feedback.
@@ -269,3 +269,10 @@ Update this section at the end of each work session.
   - Added the Godot MCP server (`godot`, local scope) for running the game and reading errors. It can't take screenshots or run fast-closing scenes, so tests run from the command line.
   - Small known issues are listed in the M1 spec's playtest notes. **For M5:** pausing must not block taps.
   - Next step: **art-style session** (pick an original look from reference games), then Spec/Plan **M2 (Customers)**.
+- **2026-12-20: Art-style session done** (docs only, committed to `main`)
+  - Chose **mockup C**: warm pixel art from `VISUAL_STYLE_REFERENCE.md`, the whole mall on one screen, shops with visible interiors, and small people (about 22 px) with a bigger tap area.
+  - Saved the references in `docs/references/`: the concept image, mockup A (an earlier option) and mockup C (chosen).
+  - Reference screenshots of other games stay local in `refrence images/`, which is gitignored and must never be committed or shipped.
+  - The detailed art pass waits until the core game is done. Until then: placeholder shapes in C's palette and layout.
+  - To fix before release: the tagline "MAKE IT AN EMPIRE" in the style document echoes "Shop Empire".
+  - Next step: Spec **M2 (Customers)**.

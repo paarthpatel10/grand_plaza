@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Grand Plaza - Mockup C (Visual Style Reference)</title>
+<style>
+  .gq-shot { container-type: inline-size; position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: #000; }
+  .gq-shot canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  .gq-o { position: absolute; display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+          font-family: system-ui, "Segoe UI", sans-serif; font-weight: 800; color: #fff; white-space: nowrap; }
+  .gq-sign { text-shadow: 0 1px 0 rgba(0,0,0,.4); }
+  .gq-bar { background: #d8c6a9; border-bottom: 3px solid #78563e; }
+  .gq-bar.bottom { border-bottom: none; border-top: 3px solid #78563e; }
+  .gq-panel { background: #f1e6d2; border: 2px solid #c8b99d; border-radius: 7px; color: #394c64; justify-content: flex-start; padding-left: 7px; gap: 6px; }
+  .gq-panel small { display: block; color: #4f9e9b; font-size: .78em; font-weight: 700; }
+  .gq-logo { flex-direction: column; line-height: .9; color: #e77c68; font-style: italic; text-shadow: 0 2px 0 #594537; }
+  .gq-logo span { color: #394c64; font-size: .55em; text-shadow: none; }
+  .gq-speed { background: #f1e6d2; border: 2px solid #c8b99d; border-radius: 7px; color: #394c64; gap: 4px; }
+  .gq-speed i { font-style: normal; padding: 0 .35em; border-radius: 4px; }
+  .gq-speed i.on { background: #e5b34e; color: #394c64; }
+  .gq-tab { border-radius: 7px; color: #394c64; background: #f1e6d2; border: 2px solid #c8b99d; }
+  .gq-tab.on { background: #e5b34e; border-color: #78563e; }
+  .gq-card { background: #f1e6d2; border: 2px solid #c8b99d; border-radius: 8px; color: #394c64; flex-direction: column; line-height: 1.15; }
+  .gq-card b { color: #4f9e9b; }
+  .gq-card.off { background: #e6dccb; color: #8d9697; } .gq-card.off b { color: #e77c68; }
+  .gq-card.lock { background: #cfc3ae; color: #78563e; border-style: dashed; }
+  .gq-bubble { background: #fff; color: #394c64; border-radius: 8px; border: 2px solid #394c64; font-weight: 700; }
+</style>
+<style>body{margin:0;background:#000} .gq-shot{border-radius:0}</style></head>
+<body><div class="gq-shot" id="shotC"><canvas id="cvC" width="427" height="240"></canvas></div>
+<script>
+(function () {
+  const P = { ivory: '#F1E6D2', beige: '#D8C6A9', brown: '#78563E', sand: '#C8B99D', dark: '#594537', sky: '#8FC7D8',
+    pale: '#D2F0F0', grey: '#8D9697', yellow: '#FFD78A', leaf: '#6C9B61', coral: '#E77C68', mustard: '#E5B34E',
+    teal: '#4F9E9B', blue: '#6FAAD0', lav: '#A68BC4', rose: '#D989A6', navy: '#394C64' };
+  const cv = document.getElementById('cvC'), shot = document.getElementById('shotC'), g = cv.getContext('2d');
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const O = (x, y, w, h, c, l) => { R(x - 1, y - 1, w + 2, h + 2, l || '#3a2c22'); R(x, y, w, h, c); };
+  function ov(x, y, w, h, cls, html, fpx) {
+    const d = document.createElement('div'); d.className = 'gq-o ' + cls;
+    Object.assign(d.style, { left: x / 4.27 + '%', top: y / 2.4 + '%', width: w / 4.27 + '%', height: h / 2.4 + '%', fontSize: 'calc(' + fpx + ' / 1280 * 100cqw)' });
+    d.innerHTML = html; shot.appendChild(d);
+  }
+
+  const SKIN = ['#8d5524', '#a0673c', '#c68642', '#7a4a2a', '#b5794b'];
+  const CLOTH = [P.coral, P.mustard, P.teal, P.blue, P.lav, P.rose, P.leaf, '#c0504d'];
+  const HAIR = ['#1f1410', '#2b1a12', '#3a2416'];
+  const LINE = '#2e231c';
+
+  // Small expressive person, ~22 px tall (kid ~15). foot = y of feet.
+  function person(x, foot, o) {
+    const k = o.kid ? 0.7 : 1, sk = SKIN[(o.s || 0) % 5], hr = HAIR[(o.h || 0) % 3];
+    let shirt = CLOTH[(o.c || 0) % 8], pants = ['#3b4a5c', '#4a3b2f', '#5b4a6a'][(o.p || 0) % 3];
+    if (o.suit || o.guard) { shirt = P.navy; pants = '#2c3a4d'; }
+    if (o.cleaner) { shirt = P.teal; pants = '#3b4a5c'; }
+    const st = o.step || 0, lw = 2, legH = Math.round(7 * k), bodyH = Math.round((o.kurta ? 10 : 8) * k), head = Math.round(7 * k);
+    R(x - 5 * k, foot, 10 * k, 1, 'rgba(60,40,20,0.22)');                                  // shadow
+    if (o.sit) {                                                                            // sitting on a chair
+      O(x - 3, foot - 7, 6, 2, pants, LINE); R(x + 2, foot - 6, 2, 6, pants);
+    } else {
+      O(x - 3 * k + st, foot - legH, lw, legH, pants, LINE); O(x + 1 * k - st, foot - legH, lw, legH, pants, LINE);
+      R(x - 4 * k + st, foot - 1, 3, 1, '#1a1410'); R(x + 1 * k - st, foot - 1, 3, 1, '#1a1410');
+    }
+    const by = (o.sit ? foot - 7 : foot - legH) - bodyH;
+    O(x - 4 * k, by, 8 * k, bodyH, shirt, LINE); R(x - 4 * k, by, 8 * k, 1, 'rgba(255,255,255,0.3)');
+    if (o.suit) { R(x - 1, by, 2, 2, '#ffffff'); R(x, by + 2, 1, 3, P.coral); }
+    if (o.guard) R(x + 1, by + 2, 2, 1, P.mustard);
+    R(x - 5 * k, by + 1, 1, 6 * k, sk); R(x + 4 * k, by + 1, 1, 6 * k, sk);                   // arms
+    if (o.bag) { O(x + 5, by + 4, 4, 5, o.bag, LINE); R(x + 6, by + 2, 2, 2, LINE); }
+    if (o.brief) { O(x + 5, by + 6, 5, 4, P.dark, LINE); }
+    if (o.mop) { R(x + 5, by - 2, 1, bodyH + legH + 2, P.grey); O(x + 3, foot - 2, 6, 2, '#e8e2d6', LINE); }
+    const hy = by - head;
+    if (o.long) R(x - 4 * k, hy + 1, 8 * k, head + 3, hr);
+    O(x - 3 * k, hy, 7 * k, head, sk, LINE);
+    R(x - 3 * k, hy - 1, 7 * k, 3, hr); R(x - 4 * k, hy, 1, 3, hr);
+    const ex = o.left ? -1 : 0;
+    R(x - 1 + ex, hy + 3, 1, 1, '#141010'); R(x + 2 + ex, hy + 3, 1, 1, '#141010');
+    if (o.smile) R(x + ex, hy + 5, 2, 1, '#6a2a1a');
+    if (o.guard) { R(x - 4, hy - 2, 9, 2, P.navy); R(x + (o.left ? -6 : 4), hy - 1, 3, 1, P.navy); R(x, hy - 2, 1, 1, P.mustard); }
+    if (o.cap) { R(x - 4, hy - 2, 9, 2, o.cap); R(x + 4, hy - 1, 3, 1, o.cap); }
+  }
+  function plant(x, foot) {
+    O(x - 4, foot - 7, 8, 7, P.brown, LINE); R(x - 4, foot - 7, 8, 1, P.sand);
+    R(x - 6, foot - 15, 12, 8, P.leaf); R(x - 4, foot - 18, 8, 4, '#7fb072'); R(x - 7, foot - 12, 3, 4, '#557d4c'); R(x + 4, foot - 13, 3, 5, '#557d4c');
+    R(x - 2, foot - 17, 2, 1, '#a6d196');
+  }
+  function bench(x, foot) { O(x, foot - 6, 22, 2, P.brown, LINE); O(x, foot - 10, 22, 2, P.brown, LINE); R(x + 2, foot - 4, 2, 4, P.dark); R(x + 18, foot - 4, 2, 4, P.dark); }
+  function bin(x, foot) { O(x, foot - 8, 6, 8, P.grey, LINE); R(x, foot - 8, 6, 1, '#b9c0c1'); R(x + 1, foot - 5, 4, 1, P.leaf); }
+
+  // ---------- architecture ----------
+  R(0, 0, 427, 240, P.sky);
+  function floorBand(y, h, walk) {
+    R(0, y, 427, h, P.ivory);
+    R(0, y, 427, 4, P.sand); R(0, y + 4, 427, 1, P.brown);
+    const wt = y + h - walk;
+    R(0, wt, 427, walk, '#E7D9C1');                                         // walkway
+    for (let x = 0; x < 427; x += 16) R(x, wt, 1, walk, 'rgba(89,69,55,0.13)');
+    R(0, wt + Math.round(walk / 2), 427, 1, 'rgba(89,69,55,0.13)');
+    R(0, wt, 427, 1, 'rgba(255,255,255,0.7)');
+    for (let x = 20; x < 340; x += 39) {                                   // ceiling lights + light pools on the floor
+      R(x, y + 5, 7, 1, P.yellow); R(x + 1, y + 6, 5, 1, 'rgba(255,215,138,0.6)');
+      for (let i = 0; i < 16; i += 2) for (let j = 0; j < walk - 2; j += 2) if ((i + j) % 4 === 0) R(x - 4 + i, wt + 1 + j, 1, 1, 'rgba(255,230,160,0.55)');
+    }
+    R(0, y + h, 427, 3, P.brown); R(0, y + h + 3, 427, 1, P.dark);       // floor slab
+    return wt;
+  }
+  const up = floorBand(20, 81, 18), gr = floorBand(105, 80, 18);
+  // clerestory windows on the upper floor
+  for (let x = 40; x < 340; x += 26) { O(x, 26, 20, 7, P.pale, P.brown); R(x + 10, 26, 1, 7, P.brown); R(x + 2, 27, 3, 1, '#ffffff'); }
+
+  // ---------- storefronts ----------
+  const W = 70, G = 8, X0 = 38;
+  const SIGN = { chai: P.brown, sweets: P.rose, kurta: P.coral, phone: P.navy };
+  const WALL = { chai: '#F3DDBA', sweets: '#F7E3EA', kurta: '#F6E6DD', phone: '#DCE7F1' };
+  const NAME = { chai: '☕ Chai Stall', sweets: '🍬 Sweet Shop', kurta: '👘 Kurta Shop', phone: '📱 Phone Store' };
+  function column(x, y, h, poster) {
+    O(x, y, G - 2, h, P.sand, P.brown); R(x, y, 1, h, '#E3D6BE'); R(x + G - 3, y, 1, h, '#a89878');
+    if (poster) { O(x + 0.5, y + 14, G - 3, 10, poster, LINE); R(x + 1, y + 16, G - 4, 1, '#fff'); R(x + 1, y + 19, G - 5, 1, '#fff'); }
+  }
+  function storefront(x, y, h, kind) {
+    O(x, y, W, h, WALL[kind], P.dark);
+    O(x + 1, y + 1, W - 2, 8, SIGN[kind], LINE); R(x + 1, y + 9, W - 2, 1, P.yellow);   // sign + lit strip
+    const iy = y + 11, ih = h - 12, ix = x + 2, iw = W - 4;
+    R(ix, iy, iw, 2, kind === 'phone' ? '#bfe3f2' : '#fff1cf');                          // interior light strip
+    if (kind === 'chai') {
+      O(ix + 2, iy + 4, 14, 8, '#2f3b33', LINE); for (let i = 0; i < 3; i++) R(ix + 4, iy + 6 + i * 2, 10, 1, '#e8e4d8');
+      for (const lx of [ix + 30, ix + 48]) { R(lx, iy + 2, 1, 4, LINE); O(lx - 2, iy + 6, 5, 2, P.mustard, LINE); }
+      person(ix + 9, iy + ih - 5, { s: 1, c: 1, h: 0, smile: true });
+      O(ix + 1, iy + ih - 10, 20, 10, P.brown, LINE); R(ix + 1, iy + ih - 10, 20, 1, P.sand);
+      R(ix + 4, iy + ih - 14, 5, 4, P.grey); R(ix + 9, iy + ih - 13, 2, 1, P.grey);
+      for (const tx of [ix + 30, ix + 50]) {                                              // tables + chairs
+        O(tx - 4, iy + ih - 9, 9, 1, P.sand, LINE); R(tx, iy + ih - 8, 1, 8, P.dark);
+        R(tx - 8, iy + ih - 7, 1, 7, P.dark); R(tx - 8, iy + ih - 4, 4, 1, P.dark);
+        R(tx + 8, iy + ih - 7, 1, 7, P.dark); R(tx + 5, iy + ih - 4, 4, 1, P.dark);
+        R(tx - 2, iy + ih - 11, 2, 2, '#ffffff');
+      }
+      person(ix + 23, iy + ih, { s: 3, c: 4, h: 1, long: true, sit: true, smile: true });
+    } else if (kind === 'sweets') {
+      for (let i = 0; i < iw; i += 3) R(ix + i, iy + 2 + (i % 6 ? 1 : 0), 2, 2, i % 6 ? '#f39c34' : P.mustard);  // marigold garland
+      for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) O(ix + 4 + i * 10, iy + 7 + r * 6, 7, 4, [P.mustard, P.rose, P.teal, P.coral, P.lav, P.blue][(i + r) % 6], LINE);
+      person(ix + iw / 2, iy + ih - 8, { s: 3, c: 5, h: 1, long: true, smile: true });
+      O(ix + 3, iy + ih - 12, iw - 6, 12, P.pale, P.grey); R(ix + 3, iy + ih - 12, iw - 6, 1, '#ffffff');
+      const sw = ['#f39c34', '#fff7e6', P.rose, P.leaf, P.mustard, '#e8a0bf'];
+      for (let r = 0; r < 2; r++) for (let i = 0; i < 14; i++) R(ix + 6 + i * 4, iy + ih - 9 + r * 4, 2, 2, sw[(i + r * 2) % 6]);
+    } else if (kind === 'kurta') {
+      R(ix + 14, iy + 4, iw - 28, 1, P.grey);
+      const kc = [P.coral, P.mustard, P.teal, P.rose, P.leaf, P.lav, P.blue];
+      for (let i = 0; i < 6; i++) O(ix + 16 + i * 6, iy + 5, 4, 14, kc[i], P.dark);
+      function mannequin(mx, c) {
+        R(mx, iy + ih - 2, 1, 2, P.grey); R(mx - 3, iy + ih - 1, 7, 1, P.grey);
+        O(mx - 3, iy + ih - 17, 7, 15, c, P.dark); R(mx - 3, iy + ih - 17, 7, 1, 'rgba(255,255,255,0.35)');
+        O(mx - 2, iy + ih - 23, 5, 5, '#e8d8c0', '#b8a68c');
+      }
+      mannequin(ix + 6, P.teal); mannequin(ix + iw - 7, P.coral);
+      O(ix + iw - 20, iy + ih - 16, 6, 15, '#eef6f6', P.grey);
+      person(ix + 32, iy + ih, { s: 2, c: 2, h: 1, long: true, bag: P.rose, left: true });
+    } else { // phone
+      for (let i = 0; i < 3; i++) { O(ix + 4 + i * 21, iy + 4, 17, 10, '#1f2a3a', LINE); R(ix + 5 + i * 21, iy + 5, 15, 8, [P.blue, P.teal, '#7fb8e0'][i]); R(ix + 6 + i * 21, iy + 6, 4, 1, '#ffffff'); }
+      R(ix + 4, iy + 17, iw - 8, 1, P.grey);
+      for (let i = 0; i < 8; i++) O(ix + 6 + i * 7, iy + 14, 4, 3, ['#e8eef4', P.navy][i % 2], LINE);
+      person(ix + 16, iy + ih - 6, { s: 0, c: 2, h: 2, smile: true });
+      O(ix + 26, iy + ih - 8, 34, 8, '#e8eef4', P.grey);
+      for (let i = 0; i < 5; i++) { R(ix + 28 + i * 6, iy + ih - 11, 3, 3, '#1f2a3a'); R(ix + 29 + i * 6, iy + ih - 10, 1, 1, P.blue); }
+    }
+    // glass front: two panes with highlights, open doorway in the middle
+    const paneW = 22;
+    for (const px of [ix, ix + iw - paneW]) {
+      R(px, iy + 2, paneW, ih - 2, 'rgba(210,240,240,0.22)');
+      R(px, iy + 2, 1, ih - 2, P.dark); R(px + paneW - 1, iy + 2, 1, ih - 2, P.dark);
+      R(px + 4, iy + 6, 1, 4, 'rgba(255,255,255,0.75)'); R(px + 6, iy + 5, 1, 3, 'rgba(255,255,255,0.55)');
+    }
+    R(ix + paneW, iy + ih - 1, iw - 2 * paneW, 1, P.sand);                                // doorway mat
+    ov(x + 1, y + 1, W - 2, 8, 'gq-sign', NAME[kind], '16px');
+  }
+  const upKinds = ['kurta', 'chai', 'phone', null], grKinds = ['chai', 'sweets', 'kurta', 'phone'];
+  const posters = [P.coral, null, P.teal, P.lav];
+  [[36, upKinds, up], [113, grKinds, gr]].forEach(([y, kinds, bottom]) => {
+    kinds.forEach((k, i) => {
+      const x = X0 + i * (W + G);
+      column(x - G + 1, y - 2, bottom - y + 2, posters[i]);
+      if (k) storefront(x, y, bottom - y - 1, k);
+      else {                                                                               // empty slot
+        O(x, y, W, bottom - y - 1, '#efe5d2', '#b9a685');
+        for (let j = 0; j < W; j += 6) { R(x + j, y, 3, 1, '#9a8566'); R(x + j, bottom - 2, 3, 1, '#9a8566'); }
+        ov(x, y, W, bottom - y - 1, '', '<span style="color:#9a8566;font-size:2.4em;line-height:1">+</span><span style="color:#9a8566;margin-left:.4em">Empty lot</span>', '16px');
+      }
+    });
+    column(X0 + 4 * (W + G) - G + 1, y - 2, bottom - y + 2, null);
+  });
+
+  // ---------- left side: entrance (ground), vending machine + sign (upper) ----------
+  O(4, 117, 28, gr - 117, P.pale, P.dark); R(17, 117, 2, gr - 117, P.dark);
+  R(7, 121, 1, 6, '#ffffff'); R(22, 121, 1, 6, '#ffffff');
+  ov(3, 108, 31, 7, 'gq-sign', '<span style="background:#4F9E9B;padding:0 .45em;border-radius:3px">ENTRANCE</span>', '14px');
+  O(9, up - 24, 13, 24, P.coral, LINE); O(11, up - 22, 9, 12, '#26313d', LINE);
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) R(12 + i * 3, up - 21 + r * 4, 2, 3, [P.mustard, P.blue, P.leaf][(i + r) % 3]);
+  R(12, up - 8, 7, 2, '#26313d');
+  R(2, 25, 30, 7, P.navy); R(16, 23, 1, 2, LINE);
+  ov(2, 25, 30, 7, '', '<span style="color:#fff;font-weight:700">← Exit · Lift →</span>', '11px');
+
+  // ---------- right side: escalator + lift ----------
+  R(346, 20, 81, 165, '#E9DDC6');
+  const ex0 = 350, ex1 = 398, eyB = gr + 10, eyT = up + 10, n = 24;
+  for (let i = 0; i <= n; i++) {                                              // truss (side panel)
+    const t = i / n, xx = ex0 + (ex1 - ex0) * t, yy = eyB - (eyB - eyT) * t;
+    R(xx, yy - 2, 4, 11, P.grey); R(xx, yy - 2, 4, 1, '#b9c0c1'); R(xx, yy + 8, 4, 1, '#5f6a6b');
+  }
+  for (let i = 0; i < n; i++) {                                               // steps
+    const t = i / n, xx = ex0 + (ex1 - ex0) * t, yy = eyB - (eyB - eyT) * t;
+    R(xx + 1, yy - 4, 3, 2, '#3f4a53');
+  }
+  for (let i = 0; i <= n; i++) {                                              // glass balustrade + black handrail
+    const t = i / n, xx = ex0 + (ex1 - ex0) * t, yy = eyB - (eyB - eyT) * t;
+    R(xx, yy - 13, 4, 9, 'rgba(210,240,240,0.35)'); R(xx, yy - 14, 4, 1, '#1d2329');
+  }
+  person(372, gr - 16, { s: 4, c: 3, h: 0, step: 1 });
+  for (const fy of [up, gr]) {                                                // lift on both floors
+    O(404, fy - 30, 20, 30, P.grey, P.dark); R(413, fy - 30, 1, 30, '#5f6a6b'); R(405, fy - 29, 1, 28, '#b9c0c1');
+    O(408, fy - 36, 12, 4, '#26313d', LINE); R(410, fy - 35, 3, 2, P.leaf); R(415, fy - 35, 3, 2, P.mustard);
+  }
+
+  // ---------- decoration on walkways ----------
+  plant(36, gr + 15); plant(190, gr + 15); bench(262, gr + 15); bin(300, gr + 15); plant(338, up + 15); bench(130, up + 15); bin(28, up + 15);
+
+  // ---------- people ----------
+  const ppl = [
+    [14, up + 13, { s: 0, c: 3, h: 0, step: 1 }], [58, up + 12, { s: 2, c: 5, h: 1, long: true, bag: P.mustard }],
+    [100, up + 14, { suit: true, s: 1, h: 0, brief: true, left: true, step: 1 }], [176, up + 13, { s: 4, c: 6, h: 2, kurta: true, smile: true }],
+    [214, up + 12, { s: 3, c: 0, h: 1, long: true, step: 1 }], [252, up + 14, { s: 0, c: 1, h: 0, cap: P.coral }],
+    [300, up + 13, { cleaner: true, s: 2, h: 0, mop: true, left: true }],
+    [50, gr + 13, { s: 1, c: 4, h: 0, bag: P.leaf, step: 1 }], [86, gr + 14, { s: 3, c: 5, h: 1, long: true, smile: true }],
+    [95, gr + 14, { kid: true, s: 3, c: 1, h: 0, step: 1 }], [126, gr + 12, { s: 0, c: 2, h: 2, left: true, step: 1 }],
+    [160, gr + 14, { s: 2, c: 7, h: 0, kurta: true }], [212, gr + 13, { s: 4, c: 3, h: 1, long: true, bag: P.rose }],
+    [240, gr + 12, { s: 1, c: 6, h: 0, step: 1, smile: true }], [326, gr + 14, { guard: true, s: 0, h: 0, left: true }],
+  ];
+  for (const [x, f, o] of ppl) person(x, f, o);
+  // glass balcony rail on the upper floor
+  R(0, up + 9, 346, 1, P.grey); R(0, up + 10, 346, 7, 'rgba(210,240,240,0.32)'); R(0, up + 17, 346, 1, P.grey);
+  for (let x = 0; x < 346; x += 26) R(x, up + 9, 1, 9, P.grey);
+  R(0, up + 9, 346, 1, '#5f6a6b');
+
+  // tapped customer
+  ov(160 - 9, gr + 14 - 28, 18, 30, '', '<div style="width:100%;height:100%;border:2px dashed #E5B34E;border-radius:4px"></div>', '1px');
+  ov(160 - 8, gr + 14 - 44, 84, 13, 'gq-bubble', 'These laddoos look yummy! 😋', '14px');
+
+  // ---------- UI (warm neutral) ----------
+  ov(0, 0, 427, 20, 'gq-bar', '', '1px');
+  ov(4, 1, 72, 18, 'gq-logo', '<b style="font-size:1em">GRAND PLAZA</b><span>MALL TYCOON</span>', '40px');
+  ov(82, 2.5, 76, 15, 'gq-panel', '🪙 <div>5,000<small>+2,540 today</small></div>', '21px');
+  ov(164, 2.5, 76, 15, 'gq-panel', '😊 <div>82%<small>happy customers</small></div>', '21px');
+  ov(246, 2.5, 76, 15, 'gq-panel', '☀️ <div>Day 1<small>10:24 AM</small></div>', '21px');
+  ov(328, 2.5, 95, 15, 'gq-speed', '<i>⏸</i><i class="on">1×</i><i>2×</i><i>3×</i>', '21px');
+  ov(0, 187, 427, 53, 'gq-bar bottom', '', '1px');
+  ov(6, 192, 54, 13, 'gq-tab on', '🔨 Build', '20px');
+  ov(6, 207, 54, 13, 'gq-tab', '📊 Manage', '20px');
+  ov(6, 222, 54, 13, 'gq-tab', 'Close', '18px');
+  const cards = [['☕', 'Chai Stall', '1,000', ''], ['🍬', 'Sweet Shop', '1,500', ''], ['👘', 'Kurta Shop', '2,500', ''], ['📱', 'Phone Store', 'Need 4,000', 'off'], ['🔒', 'Food Court', 'Unlocks later', 'lock']];
+  cards.forEach((c, i) => ov(66 + i * 72, 191, 67, 45, 'gq-card ' + c[3], '<div style="font-size:1.6em">' + c[0] + '</div>' + c[1] + '<b>' + c[2] + '</b>', '18px'));
+})();
+</script>
+</body></html>
