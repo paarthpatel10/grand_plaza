@@ -1,8 +1,8 @@
 class_name CrowdSim
 extends RefCounted
 ## CrowdSim: the rules for all customers. It spawns them, lets them choose a shop,
-## walks them along the walkways and stairs, and (step 4) serves, queues and
-## charges them. Plain GDScript with no drawing, moved forward by step(dt) once
+## walks them along the walkways and stairs, serves or queues them at the shop,
+## takes their money, and sends them out again. Plain GDScript with no drawing, moved forward by step(dt) once
 ## per GameClock tick, so tests can run it exactly.
 
 signal customer_added(customer: CustomerSim)
@@ -157,6 +157,14 @@ func _step_customer(c: CustomerSim, dt: float) -> void:
 		CustomerSim.State.ENTER, CustomerSim.State.WALK_TO_SHOP, CustomerSim.State.WALK_TO_EXIT:
 			if _move(c, dt):
 				_arrived(c)
+		CustomerSim.State.SERVED:
+			c.serve_left -= dt
+			if c.serve_left <= 0.0001:  # tiny margin: 40 x 0.1 isn't exactly 4.0 in floats
+				_finish_serving(c)
+		CustomerSim.State.QUEUE:
+			c.wait_time += dt
+			if c.wait_time >= patience:
+				_give_up(c)
 
 
 ## Walks the customer along their path for dt seconds. Returns true once the
@@ -221,9 +229,71 @@ func _decide(c: CustomerSim) -> void:
 		_go_to_exit(c)
 
 
-## At the shop's door. (Serving and queueing arrive in M2 step 4.)
-func _arrive_at_shop(_c: CustomerSim) -> void:
-	pass
+## At the shop's door: go in if there's a free place, otherwise join the queue.
+func _arrive_at_shop(c: CustomerSim) -> void:
+	var key := Vector2i(c.target_floor, c.target_slot)
+	var serving: Array = _serving.get_or_add(key, [])
+	var queue: Array = _queue.get_or_add(key, [])
+	if serving.size() < _capacity_at(key):
+		_start_serving(c, key)
+	else:
+		c.state = CustomerSim.State.QUEUE
+		c.wait_time = 0.0
+		queue.append(c)
+	_update_lines(key)
+
+
+func _start_serving(c: CustomerSim, key: Vector2i) -> void:
+	_serving[key].append(c)
+	c.state = CustomerSim.State.SERVED
+	c.serve_total = _shop_def_at(key.x, key.y)["serve_time"]
+	c.serve_left = c.serve_total
+
+
+## Served: pay, cheer up, free the place for the next in the queue, and leave.
+func _finish_serving(c: CustomerSim) -> void:
+	var key := Vector2i(c.target_floor, c.target_slot)
+	var price: int = _shop_def_at(key.x, key.y)["item_price"]
+	Economy.earn(price)
+	c.budget -= price
+	c.change_mood(mood_bought, "Loved it!")
+	_serving[key].erase(c)
+	sale_made.emit(key.x, key.y, price)
+	_fill_free_places(key)
+	_update_lines(key)
+	_go_to_exit(c)
+
+
+## Waited longer than their patience: leave the queue unhappy.
+func _give_up(c: CustomerSim) -> void:
+	var key := Vector2i(c.target_floor, c.target_slot)
+	_queue[key].erase(c)
+	c.change_mood(mood_queue_too_long, "Queue too long!")
+	_update_lines(key)
+	_go_to_exit(c)
+
+
+## Moves people from the front of the queue into free places: first come, first served.
+func _fill_free_places(key: Vector2i) -> void:
+	var queue: Array = _queue[key]
+	while _serving[key].size() < _capacity_at(key) and not queue.is_empty():
+		_start_serving(queue.pop_front(), key)
+
+
+## Tells each customer at a shop their place, so the view can spread them out:
+## 0..capacity-1 for those being served, capacity + i for the queue.
+func _update_lines(key: Vector2i) -> void:
+	var capacity := _capacity_at(key)
+	var serving: Array = _serving.get(key, [])
+	var queue: Array = _queue.get(key, [])
+	for i in serving.size():
+		serving[i].line_pos = i
+	for i in queue.size():
+		queue[i].line_pos = capacity + i
+
+
+func _capacity_at(key: Vector2i) -> int:
+	return _shop_def_at(key.x, key.y).get("capacity", 0)
 
 
 func _go_to_exit(c: CustomerSim) -> void:

@@ -14,6 +14,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_mall_model.gd",
 	"res://tests/test_walk_geometry.gd",
 	"res://tests/test_crowd_choice.gd",
+	"res://tests/test_crowd_shop.gd",
 	"res://tests/test_views.gd",
 	"res://tests/test_build_flow.gd",
 ]
