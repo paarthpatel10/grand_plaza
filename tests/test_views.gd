@@ -107,3 +107,27 @@ func test_layout_fits_base_size() -> void:
 	var needed: Vector2 = main.get_node("Layout").get_combined_minimum_size()
 	check(needed.x <= 1280 and needed.y <= 720, "layout needs %s, must fit 1280x720" % needed)
 	main.free()
+
+
+func test_geometry_matches_layout() -> void:
+	# The customers' idea of where each shop's door is (pure maths) must match where
+	# the shop is actually drawn, or people would queue in front of the wrong shop.
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	_root().add_child(main)
+	# Build every shop type, so a long shop name can't secretly widen a slot.
+	var ids := ["chai_stall", "sweet_shop", "kurta_shop", "phone_store"]
+	for s in 4:
+		main.mall_model.try_build(1, s, ids[s])
+	await Engine.get_main_loop().process_frame
+	await Engine.get_main_loop().process_frame
+	var geo := Mall.make_geometry(4)
+	for f in 2:
+		for s in 4:
+			var slot_rect: Rect2 = main.mall.get_slot(f, s).get_global_rect()
+			var door: Vector2 = main.mall.walk_point(f, geo.door_x[s])
+			check(absf(door.x - slot_rect.get_center().x) <= 1.0, "door of (%d,%d) at slot centre (door %s, slot %s)" % [f, s, door.x, slot_rect.get_center().x])
+			check(door.y > slot_rect.end.y, "walkway of floor %d is below its shops" % f)
+	check(main.mall.walk_point(1, 0.0).y < main.mall.walk_point(0, 0.0).y, "first floor walkway is above the ground floor's")
+	check(geo.entrance_x < geo.inside_x and geo.inside_x < geo.door_x[0], "entrance, then inside, then the first door")
+	check(geo.stairs_x > geo.door_x[3], "stairs are right of the last shop")
+	main.free()

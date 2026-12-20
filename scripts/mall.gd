@@ -2,6 +2,7 @@ class_name Mall
 extends VBoxContainer
 ## Draws the mall: one row per floor (top floor first, like a dollhouse), each with
 ## the shop slots, plus the Entrance (ground floor, left) and the Stairs (right).
+## Under each row of shops is a walkway strip, where customers walk.
 ## The rows are built in code from the MallModel, so 2 floors × 4 slots comes from
 ## balance.json rather than being drawn by hand.
 ##
@@ -14,13 +15,23 @@ signal slot_tapped(floor_index: int, slot_index: int)
 const ShopSlotScene := preload("res://scenes/shop_slot.tscn")
 
 const SIDE_WIDTH := 120  # width of the Entrance and Stairs areas
+const SLOT_WIDTH := 200  # must match the shop slot's minimum width (shop_slot.tscn)
+const MARGIN := 12       # space between the floor's edge and its contents
+const GAP := 12          # space between neighbouring boxes in a row
+const WALKWAY_HEIGHT := 64
+const FEET_ABOVE_BOTTOM := 8  # customers stand this far above the walkway's bottom edge
+## How far inside the entrance new customers walk before deciding where to go.
+const INSIDE_STEPS := 60.0
 const WALL_COLOR := Color(0.98, 0.94, 0.86)      # warm cream wall
 const FLOOR_COLOR := Color(0.55, 0.42, 0.33)     # brown floor slab under each row
 const ENTRANCE_COLOR := Color(0.62, 0.82, 0.62)  # soft green
 const STAIRS_COLOR := Color(0.78, 0.74, 0.7)     # light grey-brown
+const WALKWAY_COLOR := Color(0.906, 0.851, 0.757) # tiled walkway, a little darker than the wall
 
 var _model: MallModel
 var _slots: Array = []  # _slots[floor][slot] -> ShopSlot
+var _floor_panels: Array = []  # _floor_panels[floor] -> the panel drawing that floor
+var _walkways: Array = []      # _walkways[floor] -> that floor's walkway strip
 
 
 ## Builds the floors for this model and starts listening for new shops.
@@ -32,6 +43,8 @@ func setup(model: MallModel) -> void:
 	# Make the empty lists first, so _slots[floor] works in any order below.
 	for f in model.floor_count:
 		_slots.append([])
+		_floor_panels.append(null)
+		_walkways.append(null)
 
 	# Highest floor first, so the ground floor ends up at the bottom of the screen.
 	for f in range(model.floor_count - 1, -1, -1):
@@ -42,6 +55,30 @@ func setup(model: MallModel) -> void:
 
 func get_slot(floor_index: int, slot_index: int) -> ShopSlot:
 	return _slots[floor_index][slot_index]
+
+
+## Where customers walk, as plain numbers (pixels from a floor's left edge).
+## Worked out from the same constants that lay out the rows, so the doors line up
+## with the shops on screen (a test checks this).
+static func make_geometry(slots_per_floor: int) -> WalkGeometry:
+	var geo := WalkGeometry.new()
+	geo.entrance_x = MARGIN + SIDE_WIDTH / 2.0
+	geo.inside_x = geo.entrance_x + INSIDE_STEPS
+	var first_slot_left := MARGIN + SIDE_WIDTH + GAP
+	for s in slots_per_floor:
+		geo.door_x.append(first_slot_left + s * (SLOT_WIDTH + GAP) + SLOT_WIDTH / 2.0)
+	var stairs_left := first_slot_left + slots_per_floor * (SLOT_WIDTH + GAP)
+	geo.stairs_x = stairs_left + SIDE_WIDTH / 2.0
+	return geo
+
+
+## The point on screen (global position) where a customer's feet are when they
+## stand at x on that floor's walkway.
+func walk_point(floor_index: int, x: float) -> Vector2:
+	var panel: Control = _floor_panels[floor_index]
+	var walkway: Control = _walkways[floor_index]
+	var feet_y := walkway.global_position.y + walkway.size.y - FEET_ABOVE_BOTTOM
+	return Vector2(panel.global_position.x + x, feet_y)
 
 
 ## Highlights one slot (yellow outline); pass -1, -1 to clear the highlight.
@@ -60,14 +97,30 @@ func _make_floor_row(floor_index: int) -> Control:
 	wall.bg_color = WALL_COLOR
 	wall.border_color = FLOOR_COLOR
 	wall.border_width_bottom = 8
-	wall.set_content_margin_all(12)
-	wall.content_margin_bottom = 20  # the 8 px slab + 12 px gap
+	wall.set_content_margin_all(MARGIN)
+	wall.content_margin_bottom = 8  # just the slab: the walkway sits right on it
 	floor_panel.add_theme_stylebox_override("panel", wall)
+	_floor_panels[floor_index] = floor_panel
+
+	# Shops on top, walkway underneath.
+	var column := VBoxContainer.new()
+	column.mouse_filter = MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation", 0)
+	floor_panel.add_child(column)
 
 	var row := HBoxContainer.new()
 	row.mouse_filter = MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 12)
-	floor_panel.add_child(row)
+	row.add_theme_constant_override("separation", GAP)
+	column.add_child(row)
+
+	# The walkway: a plain strip. Customers are drawn on top of it by the crowd layer.
+	var walkway := ColorRect.new()
+	walkway.name = "Walkway"
+	walkway.color = WALKWAY_COLOR
+	walkway.custom_minimum_size.y = WALKWAY_HEIGHT
+	walkway.mouse_filter = MOUSE_FILTER_IGNORE  # taps fall through to the background
+	column.add_child(walkway)
+	_walkways[floor_index] = walkway
 
 	# Left end: the Entrance on the ground floor, an empty space on other floors
 	# (so the slots line up vertically).
