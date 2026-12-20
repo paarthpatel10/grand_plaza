@@ -10,7 +10,7 @@ Related documents:
 - `docs/plans/`: one implementation plan per milestone (written in the Plan step).
 - `VISUAL_STYLE_REFERENCE.md` and `docs/references/`: the art direction, approved mockups and inspiration images (see `docs/references/README.md`).
 
-**Where we are now:** M0 and M1 are done. **M2 (Customers)**: the spec is Ready and the plan is being written (`docs/plans/2026-12-20-M2-customers.md`). Run the tests with F6 on `tests/run_tests.tscn`, or with `"C:/Godot/Godot_v4.8-stable_win64_console.exe" --path . --scene res://tests/run_tests.tscn`.
+**Where we are now:** M0, M1 and M2 are done (M2 is merged once its pull request is). Next: **M3 (Economy and days)**, starting with its spec. Run the tests with F6 on `tests/run_tests.tscn`, or with `"C:/Godot/Godot_v4.8-stable_win64_console.exe" --path . --scene res://tests/run_tests.tscn`. Note: after adding a new `class_name` script, run `--headless --path . --import` once before running the tests from the command line.
 
 ---
 
@@ -282,3 +282,23 @@ Update this section at the end of each work session.
   - Wrote the **M2 (Customers)** spec and marked it **Ready**. The answers: mood faces show in M2, a walkway strip under each floor, customers stand at the door while served, at most 30 customers at once.
   - Tidied the docs: the art references have clear names and an index (`docs/references/README.md`), `docs/` is hidden from Godot so its images stay out of the web build, and the older docs now say pixel art instead of flat 2D.
   - Next step: **Plan M2** on branch `m2-customers`.
+- **2026-12-20: M2 done ✅** (branch `m2-customers`, pull request to `main`)
+  - Plan: `docs/plans/2026-12-20-M2-customers.md`. Built in 6 steps, then one final review.
+  - **Simulation:**
+    - `GameClock` autoload: 10 ticks per second, `speed` ready for M5.
+    - `CustomerSim`: one customer's data.
+    - `CrowdSim`: spawning, choosing a shop with `score_shop()`, walking and stairs, serving, queues, patience, paying.
+    - `WalkGeometry`: routes and queue spots.
+    - `Economy.earn`.
+  - **Screen:**
+    - Walkway strips under each floor.
+    - `CustomerView`: placeholder figures with drawn mood faces (no emoji on web) and a progress bar while being served.
+    - `CrowdView`: smooth movement and the green "+price" floats.
+    - Debug panel (FPS, +200 customers), shown only in debug builds.
+  - **Tests:** 80 passing.
+  - **Bugs fixed while verifying:**
+    - Customers being served shook. Found by the developer.
+    - Queueing customers teleported. Found by the final review.
+  - **Performance:** 144 FPS with about 150 customers, about 95 FPS with about 300.
+  - **Lesson:** never stop processes by port. The Godot editor's Run-in-Browser server uses port 8060.
+  - Next step: **Spec M3 (Economy and days)**.

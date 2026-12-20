@@ -2,5 +2,25 @@
 	"starting_money": 5000,
 	"floors": 2,
 	"slots_per_floor": 4,
-	"currency_symbol": ""
+	"currency_symbol": "",
+
+	"spawn_interval": 5,
+	"max_customers": 30,
+	"wish_weights": {"drinks": 1, "sweets": 1, "clothes": 1, "electronics": 1},
+	"budget_min": 30,
+	"budget_max": 600,
+
+	"start_mood": 70,
+	"mood_bought": 20,
+	"mood_no_shop": -30,
+	"mood_too_expensive": -15,
+	"mood_queue_too_long": -20,
+	"face_happy_min": 70,
+	"face_ok_min": 40,
+
+	"patience": 10,
+	"walk_speed": 120,
+	"stairs_time": 2,
+	"queue_penalty": 8,
+	"ticks_per_second": 10
 }

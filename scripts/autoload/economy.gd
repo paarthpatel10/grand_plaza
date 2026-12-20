@@ -38,6 +38,15 @@ func try_spend(amount: int) -> bool:
 	return true
 
 
+## Adds money from a sale. Refuses zero or negative amounts (a negative "earning"
+## would secretly take money away).
+func earn(amount: int) -> void:
+	if amount <= 0:
+		return
+	money += amount
+	money_changed.emit(money, amount)
+
+
 ## Turns a number into display text: 5000 -> "5,000". The currency symbol comes
 ## from balance.json (empty for now), so ₹ or a coin can be added without code changes.
 func format_money(amount: int) -> String:

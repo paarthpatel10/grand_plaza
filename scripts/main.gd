@@ -7,12 +7,15 @@ extends Control
 ## Keeping these rules in one place is how "only one menu or panel at a time" stays true.
 
 var mall_model: MallModel
+## The customers' simulation. Moved forward by GameClock ticks.
+var crowd: CrowdSim
 
 # The slot the build menu is open for. -1 means "none".
 var selected_floor := -1
 var selected_slot := -1
 
 @onready var mall: Mall = %Mall
+@onready var crowd_layer: CrowdView = %CrowdLayer
 @onready var build_menu: BuildMenu = %BuildMenu
 @onready var info_panel: ShopInfoPanel = %ShopInfoPanel
 @onready var background: ColorRect = $Background
@@ -23,6 +26,15 @@ func _ready() -> void:
 	mall_model = MallModel.new(GameData.balance["floors"], GameData.balance["slots_per_floor"])
 	mall.setup(mall_model)
 
+	# Customers: a fresh random seed each game, moved forward on every clock tick.
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	crowd = CrowdSim.new(mall_model, Mall.make_geometry(mall_model.slots_per_floor), rng)
+	GameClock.tick.connect(crowd.step)
+	crowd_layer.setup(crowd, mall)
+	# Developer-only stress test button (hidden in release builds).
+	%DebugPanel.add_customers_requested.connect(_on_add_customers_requested)
+
 	mall.slot_tapped.connect(_on_slot_tapped)
 	build_menu.shop_chosen.connect(_on_shop_chosen)
 	build_menu.close_requested.connect(close_panels)
@@ -30,6 +42,12 @@ func _ready() -> void:
 	# Every tap that isn't on a button or a panel falls through to the background.
 	background.gui_input.connect(_on_background_input)
 	close_panels()
+
+
+## Debug: adds many customers at once, ignoring the usual maximum.
+func _on_add_customers_requested(count: int) -> void:
+	for i in count:
+		crowd.spawn_customer()
 
 
 func _on_slot_tapped(floor_index: int, slot_index: int) -> void:

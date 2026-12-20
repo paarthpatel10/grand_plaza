@@ -12,7 +12,12 @@ const BALANCE_PATH := "res://data/balance.json"
 # Fields that must be whole numbers. JSON reads every number as a float
 # (1000 becomes 1000.0), which would show as "1000.0" on screen, so we convert these.
 const SHOP_INT_FIELDS := ["build_cost", "item_price", "capacity", "serve_time"]
-const BALANCE_INT_FIELDS := ["starting_money", "floors", "slots_per_floor"]
+# Times and speeds (spawn_interval, patience, walk_speed, ...) are NOT here on purpose:
+# they stay floats so they can be tuned to values like 2.5.
+const BALANCE_INT_FIELDS := ["starting_money", "floors", "slots_per_floor",
+	"max_customers", "budget_min", "budget_max", "start_mood",
+	"mood_bought", "mood_no_shop", "mood_too_expensive", "mood_queue_too_long",
+	"face_happy_min", "face_ok_min", "ticks_per_second"]
 
 ## Every shop type, in the same order as shops.json. Each is a Dictionary like
 ## {"id": "chai_stall", "name": "Chai Stall", "build_cost": 1000, ...}.
