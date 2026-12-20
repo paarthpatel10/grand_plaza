@@ -40,3 +40,18 @@ func test_unknown_shop_is_empty() -> void:
 func test_missing_file_returns_null() -> void:
 	expect_errors(1)  # this test logs one error on purpose
 	check_eq(GameData.load_json("res://data/missing.json"), null, "missing file gives null")
+
+
+func test_m2_balance_values() -> void:
+	var b: Dictionary = GameData.balance
+	# Whole numbers: must be ints so they never show as "30.0".
+	var ints := {"max_customers": 30, "budget_min": 30, "budget_max": 600, "start_mood": 70,
+		"mood_bought": 20, "mood_no_shop": -30, "mood_too_expensive": -15, "mood_queue_too_long": -20,
+		"face_happy_min": 70, "face_ok_min": 40, "ticks_per_second": 10}
+	for key in ints:
+		check_eq(b.get(key), ints[key], "balance.%s" % key)
+	# Times and speeds stay floats, so they can be tuned to values like 2.5.
+	var floats := {"spawn_interval": 5.0, "patience": 10.0, "walk_speed": 120.0, "stairs_time": 2.0, "queue_penalty": 8.0}
+	for key in floats:
+		check_eq(b.get(key), floats[key], "balance.%s" % key)
+	check_eq(b.get("wish_weights"), {"drinks": 1.0, "sweets": 1.0, "clothes": 1.0, "electronics": 1.0}, "wish weights")

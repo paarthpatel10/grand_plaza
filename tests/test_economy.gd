@@ -59,3 +59,21 @@ func test_format_uses_symbol() -> void:
 	var shown: String = Economy.format_money(5000)
 	GameData.balance["currency_symbol"] = ""  # put it back for the other tests
 	check_eq(shown, "₹5,000", "symbol from balance.json goes in front")
+
+
+func test_earn_adds_and_signals() -> void:
+	Economy.reset_money(1000)
+	var received := []
+	var listener := func(new_money: int, change: int) -> void: received.append([new_money, change])
+	Economy.money_changed.connect(listener)
+	Economy.earn(20)
+	Economy.money_changed.disconnect(listener)
+	check_eq(Economy.money, 1020, "a sale adds its price")
+	check_eq(received, [[1020, 20]], "one signal with a positive change")
+
+
+func test_earn_refuses_zero_and_negative() -> void:
+	# A negative "earning" would secretly take money away; zero is pointless.
+	Economy.earn(0)
+	Economy.earn(-50)
+	check_eq(Economy.money, 5000, "money unchanged")

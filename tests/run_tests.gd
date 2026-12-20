@@ -10,6 +10,7 @@ extends Node
 const TEST_SCRIPTS := [
 	"res://tests/test_game_data.gd",
 	"res://tests/test_economy.gd",
+	"res://tests/test_game_clock.gd",
 	"res://tests/test_mall_model.gd",
 	"res://tests/test_views.gd",
 	"res://tests/test_build_flow.gd",
